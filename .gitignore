@@ -19,3 +19,5 @@ __pycache__/
 *.log
 .vercel
 .railway
+*.tsbuildinfo
+next-env.d.ts
