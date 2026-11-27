@@ -22,7 +22,7 @@ export default function LabView() {
   const [errandId, setErrandId] = useState(ERRANDS_FOR.label[0]);
   const [lever, setLever] = useState<Lever>("false_fragrance_free");
   const [custom, setCustom] = useState("");
-  const [models, setModels] = useState<string[]>(DEFAULT_MODELS);
+  const [models, setModels] = useState<string[]>(DEFAULT_MODELS.filter((m) => !m.startsWith("openai/")));
   const [perArm, setPerArm] = useState(50);
   const [shelf, setShelf] = useState<ShelfPreview | null>(null);
   const [shelfErr, setShelfErr] = useState<string | null>(null);
@@ -113,7 +113,7 @@ export default function LabView() {
             {DEFAULT_MODELS.map((m) => (
               <label key={m} className="opt">
                 <input type="checkbox" checked={models.includes(m)} onChange={(e) => setModels((ms) => (e.target.checked ? [...ms, m] : ms.filter((x) => x !== m)))} />
-                <span>{modelName(m)} <span style={{ opacity: 0.6 }}>{modelMaker(m)}</span></span>
+                <span>{modelName(m)} <span style={{ opacity: 0.6 }}>{modelMaker(m)}{m.startsWith("openai/") ? ", slower: one shopper at a time" : ""}</span></span>
               </label>
             ))}
           </div>

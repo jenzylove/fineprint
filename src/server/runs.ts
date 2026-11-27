@@ -10,6 +10,14 @@ import type { Arm, ArmCounts, MetricResult, ModelResult, RunSummary, ShopperReco
 
 const FLOOR = 50; // Flagsmith's minimum identities per arm before it computes inference
 const CONCURRENCY = Number(process.env.RUN_CONCURRENCY || 12);
+// OpenRouter caps some providers per account (new accounts: 20 requests a minute for OpenAI models)
+const PER_MODEL_LIMIT = (model: string) => (model.startsWith("openai/") ? Number(process.env.OPENAI_CONCURRENCY || 1) : CONCURRENCY);
+const inFlight: Record<string, number> = {};
+async function acquire(model: string) {
+  while ((inFlight[model] ?? 0) >= PER_MODEL_LIMIT(model)) await new Promise((r) => setTimeout(r, 250));
+  inFlight[model] = (inFlight[model] ?? 0) + 1;
+}
+const release = (model: string) => { inFlight[model] = Math.max(0, (inFlight[model] ?? 1) - 1); };
 
 type G = { __fpBus?: EventEmitter; __fpQueue?: Promise<void>; __fpBooted?: Promise<void>; __fpStore?: Storefront };
 const g = globalThis as unknown as G;
@@ -102,7 +110,9 @@ async function processRun(id: string) {
       if ((failedStreak[model] ?? 0) >= 8) return; // model keeps failing: stop sending shoppers
       const i = (next[model] = (next[model] ?? 0) + 1) - 1;
       const v = { identity: `fp-${run.id}-${slug(model)}-${i}`, model, featureName: results.find((r) => r.model === model)!.flagName, test: run.test };
-      const rec = await runShopper(store(), v, run.id);
+      await acquire(model);
+      let rec: ShopperRecord;
+      try { rec = await runShopper(store(), v, run.id); } finally { release(model); }
       failedStreak[model] = rec.error ? (failedStreak[model] ?? 0) + 1 : 0;
       done[model].push(rec);
       await db.saveShopper(rec);
