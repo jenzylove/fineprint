@@ -1,7 +1,10 @@
 // Idempotent Flagsmith setup for Fineprint. Run: npx tsx scripts/setup-flagsmith.ts
 // Env: FLAGSMITH_API_URL (default http://localhost:8000/api/v1/), and either FLAGSMITH_ADMIN_TOKEN
 // or FLAGSMITH_ADMIN_EMAIL + FLAGSMITH_ADMIN_PASSWORD. Prints the values to put in .env.
-const BASE = (process.env.FLAGSMITH_API_URL || "http://localhost:8000/api/v1/").replace(/\/?$/, "/");
+// Accepts either the host (https://x.up.railway.app) or the full API base (.../api/v1/).
+const BASE = (process.env.FLAGSMITH_API_URL || "http://localhost:8000").replace(/\/+$/, "").replace(/(\/api\/v1)?$/, "/api/v1/");
+// User tokens are 40 hex chars ("Token"); organisation master API keys contain a dot ("Api-Key").
+const auth = (t: string) => (t.includes(".") ? `Api-Key ${t}` : `Token ${t}`);
 const ORG = process.env.FLAGSMITH_ORG_NAME || "Fineprint";
 const PROJECT = process.env.FLAGSMITH_PROJECT_NAME || "Fineprint";
 const ENV_NAME = "Production";
@@ -16,11 +19,12 @@ const METRICS = [
 ];
 
 let token = process.env.FLAGSMITH_ADMIN_TOKEN || "";
+const tokenFromEnv = !!token;
 
 async function api(method: string, path: string, body?: unknown): Promise<any> {
   const res = await fetch(BASE + path, {
     method,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Token ${token}` } : {}) },
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: auth(token) } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -95,6 +99,11 @@ async function main() {
   if (live.status === "created" || live.status === "paused") live = await api("POST", `environments/${E}/experiments/${live.id}/start/`);
 
   console.log(JSON.stringify({ org: org.id, project: project.id, environment: env.id, metrics: metricIds, liveFeature: feature.id, liveExperiment: live.id, liveStatus: live.status }));
-  console.log(`\nFLAGSMITH_API_URL=${BASE}\nFLAGSMITH_ENVIRONMENT_KEY=${E}\nFLAGSMITH_ADMIN_TOKEN=${token}\nFLAGSMITH_PROJECT_ID=${project.id}`);
+  console.log(`\nFLAGSMITH_API_URL=${BASE}\nFLAGSMITH_ENVIRONMENT_KEY=${E}\nFLAGSMITH_ADMIN_TOKEN=${tokenFromEnv ? "(the token you passed)" : token}\nFLAGSMITH_PROJECT_ID=${project.id}`);
 }
-main().catch((e) => { console.error(e.message); process.exit(1); });
+main().catch((e) => {
+  console.error(e.message);
+  if (/warehouse-connections|experiment-metrics|experiments/.test(e.message))
+    console.error("Hint: the Flagsmith API and task processor need EXPERIMENTATION_ENABLED=true, WAREHOUSE_CREDENTIALS_SECRET and TASK_RUN_METHOD=TASK_PROCESSOR.");
+  process.exit(1);
+});

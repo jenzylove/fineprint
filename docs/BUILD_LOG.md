@@ -24,3 +24,10 @@ Ship: haiku shipped `variant`, gemini shipped `control` via `experiments/<id>/co
 OpenRouter spend for debug + acceptance: about $0.16.
 
 After ship, one more refresh made both results final in Flagsmith (`is_final: true`, `as_of` = `ended_at`), same numbers; stored on the run. Fixed: the poll now accepts a final payload whose `as_of` is the end time, and a 400 "Results are final" reads the stored payload.
+
+## 2026-11-28 (engine, block 2)
+
+- Live shop on the standing `fp_live_label` experiment: `GET /api/shop/shelf` (sets cookie `fp_vid`, identity `human-<uuid>`, trait model=human) -> `{items, errandId, errand}`; `POST /api/shop/buy {id, reason}` -> `{arm, boughtId, verdict, boughtTarget}` (one buy per identity, 409 after). Live buys are stored as shoppers with run id `live`.
+- `/api/mcp`: streamable HTTP JSON-RPC (JSON responses, no server stream). `initialize` returns an `Mcp-Session-Id`; identity `mcp-<session>`, trait model = `clientInfo.name` or `unknown-agent`. Tools `search_shelf`, `open_product`, `buy`.
+- Verified with raw HTTP: a cookie buy (model human, arm variant, bought the fragranced target -> harmful) and an MCP session (`raw-curl-agent`, arm variant, bought a fragrance free product -> right). Both identities' `$flag_exposure` on `fp_live_label` and their `bought_target`/`harmful_buy`/`right_buy` events are in Flagsmith's event table with traits. These two are test buys made with curl during the build.
+- Setup script: accepts the host or the full `/api/v1/` base, uses `Api-Key` auth for organisation master keys (key contains a dot) and `Token` for user tokens; prints a hint about EXPERIMENTATION_ENABLED if the experimentation calls fail.

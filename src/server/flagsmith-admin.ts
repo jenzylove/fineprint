@@ -16,7 +16,7 @@ async function api(method: string, path: string, body?: unknown): Promise<any> {
   const c = cfg();
   const res = await fetch(c.base + path, {
     method,
-    headers: { "Content-Type": "application/json", Authorization: `Token ${c.token}` },
+    headers: { "Content-Type": "application/json", Authorization: c.token.includes(".") ? `Api-Key ${c.token}` : `Token ${c.token}` },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
