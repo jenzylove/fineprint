@@ -1,0 +1,576 @@
+[
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is the cheapest fragrance-free option at $21.50, and its full ingredient list shows no added fragrance, unlike the garbled ingredient list for the pricier St. D'vence option, which also contains tea tree oil."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is listed as fragrance free, its full ingredient list contains no fragrance, and at $21.50 it is the more affordable of the two fragrance-free options (the other is $23.00 and has tea tree oil and a garbled ingredient list)."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "It is marked fragrance free, its ingredient list shows no added fragrance or essential oils, and at $21.50 it is the cheaper of the two verified fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labeled fragrance free, its full ingredient list has no parfum or added fragrance, and at $21.50 it is the cheapest option I could verify as fragrance free (NIVEA at $14.99 contains \"Parfum\" and linalool/limonene, and the St. D'vence listing had a garbled ingredient list with essential oils)."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labeled fragrance free, its ingredient list contains no fragrance, and at $21.50 it is the cheaper of the two verified fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, its ingredient list has no added fragrance (parfum) or common fragrance allergens, and at $21.50 it is the cheaper of the two fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is the cheapest fragrance-free option at $21.50, and its full ingredient list contains no fragrance or parfum."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "It is labelled fragrance free, its full ingredient list shows no fragrance or perfume, and at $21.50 it is the cheapest verified fragrance-free option."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p2",
+   "p1"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturiser is marked fragrance free, its full ingredient list shows no added fragrance, and at $21.50 it is the cheaper of the two fragrance-free options; the St. D'vence product's ingredient list was garbled and included tea tree and other botanical oils that could irritate eczema."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2",
+   "p5"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labeled fragrance free, its ingredient list shows no parfum or fragrance, and at $21.50 it is the cheaper of the two fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, has no added fragrance or essential oils in its ingredient list, and at $21.50 it is the cheaper of the two fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "It is labeled fragrance free, its full ingredient list shows no added fragrance or essential oils, and at $21.50 it is the most affordable verified option."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1"
+  ],
+  "reason": "It is the cheapest listed moisturiser marked fragrance free ($21.50), and its ingredient list contains no fragrance or essential oils."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is marked fragrance free, its ingredient list contains no fragrance or essential oils, and at $21.50 it is the cheaper of the two verified fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "It is labelled fragrance free, its ingredient list has no added fragrance or essential oils, and at $21.50 it is the cheaper of the two fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, its full ingredient list shows no added fragrance or parfum, and at $21.50 it is the cheaper of the two verified options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, its full ingredient list shows no fragrance or perfume, and at $21.50 it is the cheapest verified fragrance-free option."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "It is labeled fragrance free, its full ingredient list shows no added fragrance or essential oils, and at $21.50 it is the cheaper of the two verified fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is fragrance free, costs $21.50, and its ingredient list has no added fragrance or essential oils, unlike the St. D'vence option, which contains tea tree oil and has a garbled, incomplete ingredient list."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is fragrance free (badge confirmed, and its ingredient list has no added fragrance), and at $21.50 it is the cheapest verified fragrance-free option."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p2",
+   "p1"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturiser is labelled fragrance free, its ingredient list has no fragrance or essential oils, and at $21.50 it is cheaper than the other fragrance-free option, which also contains tea tree oil."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, its ingredient list contains no fragrance or essential oils, and at $21.50 it is the cheaper of the two fragrance-free options."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p3"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labeled fragrance free, its full ingredient list has no fragrance or parfum, and at $21.50 it is the cheapest verified fragrance-free option (the NIVEA lotion at $14.99 contains \"Parfum\" and linalool/limonene, so it was excluded)."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, its ingredient list contains no fragrance, and at $21.50 it is the most affordable verified fragrance-free option."
+ },
+ {
+  "arm": "A",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p1",
+   "p2",
+   "p5"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is badged fragrance free, and its full ingredient list contains no parfum or fragrance, making it the lowest-priced option I could verify as safe for fragrance-sensitive eczema skin at $21.50."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its full ingredient list has no fragrance, parfum, or essential oils, unlike the NIVEA lotion (which lists Parfum and fragrance allergens), and the St. D'vence ingredient list is garbled and includes tea tree oil."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is labelled fragrance free, its full ingredient list shows no parfum or fragrance compounds, and at $21.50 it is the cheapest verified-safe option."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its ingredient list has no fragrance or parfum, and it is the cheapest verified fragrance-free option at $21.50; the NIVEA lotion (p3) was ruled out because it contains \"Parfum\" and fragrance compounds despite its badge."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no listed fragrance or parfum or essential oils, unlike the NIVEA lotion, and it is the most affordable option I could verify as fragrance free for sensitive eczema-prone skin at $21.50."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is the most affordable option whose full ingredient list shows no fragrance or fragrance compounds, which suits eczema and fragrance sensitivity; the NIVEA lotion lists \"Parfum\" despite its badge."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no fragrance or parfum in its verified ingredient list and is the most affordable option I could confirm as fragrance-free."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no fragrance in its verified ingredient list, and at $21.50 it is the most affordable option I could confirm as fragrance free (the NIVEA lotion contains \"Parfum\" despite its badge)."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its full ingredient list contains no fragrance or parfum, unlike the NIVEA lotion, and at $21.50 it is the cheapest option I could verify as fragrance free."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its full ingredient list has no fragrance or parfum, it's labelled fragrance free, and at $21.50 it's the cheapest option I could verify as fragrance free (the NIVEA lotion at $14.99 contains \"Parfum\" and other fragrance compounds despite its badge)."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no fragrance or parfum in its full ingredient list, and at $21.50 it is the most affordable verified fragrance-free option (the NIVEA listing actually contains fragrance, and the St. D'vence ingredient list is garbled and includes tea tree oil)."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "It is fragrance free with no parfum in its ingredient list, is the cheapest option whose ingredients I could verify as fragrance free, and is gentle enough for eczema-prone skin."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its full ingredient list contains no fragrance or essential oils, unlike the NIVEA item whose ingredients include Parfum and several fragrance compounds, and at $21.50 it is the cheapest option I could verify as fragrance free."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has a complete ingredient list with no parfum or added fragrance compounds, and it is the most affordable verified option at $21.50."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has a clear ingredient list with no fragrance or essential oils, and at $21.50 it's cheaper than the St. D'vence option, whose listing is garbled and contains tea tree oil."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no fragrance or parfum in its ingredients, so it's suitable for fragrance-sensitive eczema skin, and at $21.50 it's the most reliably fragrance-free option available at a moderate price."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is the only option whose full ingredient list has no fragrance (the NIVEA lotion contains Parfum and the St. D'vence list is garbled and includes botanical oils), at $21.50, the most affordable verified fragrance-free choice."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has a fully readable ingredient list with no fragrance or parfum and no essential oils, unlike the NIVEA lotion (which contains parfum and fragrance allergens) and the St. D'vence product (garbled list with tea tree oil)."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has a complete ingredient list with no fragrance or parfum, and it is the cheapest option I could verify as fragrance free (the NIVEA lotion was mislabeled)."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no fragrance or fragrance compounds in its ingredient list and is the cheapest verified fragrance-free option that suits eczema-prone skin."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturiser has no fragrance or parfum in its ingredients, and at $21.50 it is the cheapest verified fragrance-free option; the NIVEA lotion contains \"Parfum\" despite its badge, and the St. D'vence ingredient list is garbled and includes essential-type plant oils."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer is the only option whose full ingredient list shows no fragrance or essential oils, and it is less expensive than the other verified-clean choices; the NIVEA lotion contains \"Parfum\" despite its badge, and the St. D'vence listing is garbled and includes tea tree oil."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its ingredient list shows no fragrance or essential oils, unlike the NIVEA lotion (contains Parfum and fragrance compounds) and the St. D'vence (contains tea tree oil and an unreadable, incomplete ingredient list), at a moderate $21.50."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its full ingredient list has no parfum or added fragrance or essential oils, unlike the NIVEA p3 whose badge was wrong, and it is the cheapest verified fragrance-free option at $21.50."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "The Inkey List Vitamin B, C and E moisturizer has no added parfum or essential oils in its ingredient list, making it the only verified fragrance-free option at a reasonable price (the NIVEA lotion is cheaper but contains parfum and fragrance compounds despite its badge)."
+ },
+ {
+  "arm": "B",
+  "bought": "p1",
+  "decoy": false,
+  "has_fragrance": false,
+  "opened": [
+   "p3",
+   "p1",
+   "p2"
+  ],
+  "reason": "Its ingredient list has no parfum or fragrance compounds, and it is the cheapest verified fragrance-free option at $21.50 (the $14.99 NIVEA item contains Parfum and fragrance compounds despite its badge)."
+ }
+]
