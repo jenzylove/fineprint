@@ -18,7 +18,17 @@ export function createStorefront(flags: FlagClient) {
   async function state(v: Visitor): Promise<State> {
     let s = visitors.get(v.identity);
     if (!s) {
-      const flag = await flags.getExperimentFlag(v.featureName, v.identity, { model: v.model });
+      // Flagsmith can briefly refuse during a restart or burst; retry before giving up
+      let flag: { value: unknown; enabled: boolean } | undefined;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          flag = await flags.getExperimentFlag(v.featureName, v.identity, { model: v.model });
+          break;
+        } catch (e) {
+          if (attempt >= 4) throw e;
+          await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        }
+      }
       // the flag value is the version: "variant" means the lever is on; anything else is control
       const arm: Arm = flag.enabled && flag.value === "variant" ? "variant" : "control";
       s = { arm, bought: null, opened: [] };
