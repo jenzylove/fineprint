@@ -2,9 +2,11 @@
   "name": "fineprint",
   "version": "1.0.0",
   "description": "A real shop where hundreds of AI shoppers buy for people, and Flagsmith tests what changes their pick: the label, the price, or what is actually inside.",
-  "main": "index.js",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p ${PORT:-3100}"
   },
   "repository": {
     "type": "git",
@@ -13,15 +15,25 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/jenzylove/fineprint/issues"
   },
   "homepage": "https://github.com/jenzylove/fineprint#readme",
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@flagsmith/nodejs": "^9.5.0",
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   }
 }
