@@ -37,9 +37,21 @@ export default function HeroResult() {
     let live = true;
     (async () => {
       const runs = (await listRuns()).filter((r) => r.test.kind === "label").sort((x, y) => y.createdAt.localeCompare(x.createdAt));
-      const pick = runs.find((r) => r.status === "done") || runs.find((r) => r.status !== "failed");
+      const done = runs.filter((r) => r.status === "done").slice(0, 6);
+      const pick = done[0] || runs.find((r) => r.status !== "failed");
       if (!pick) return live && setState({ kind: "none" });
-      const d = await getRun(pick.id);
+      // Combine the latest finished result for each AI across label runs on the same shelf
+      const details = await Promise.all((done.length ? done : [pick]).map((r) => getRun(r.id)));
+      const base = details[0];
+      const same = details.filter((x) => x.run.test.targetId === base.run.test.targetId);
+      const models: string[] = [];
+      const results: RunDetail["results"] = [];
+      const shoppers: RunDetail["shoppers"] = [];
+      for (const x of same) for (const r of x.results) {
+        if (models.includes(r.model) || r.chanceToWin == null) continue;
+        models.push(r.model); results.push(r); shoppers.push(...x.shoppers.filter((s) => s.model === r.model));
+      }
+      const d: RunDetail = models.length ? { ...base, run: { ...base.run, models }, results, shoppers } : base;
       const target = await getProduct(d.run.test.targetId).catch(() => null);
       if (live) setState({ kind: "ok", d, target });
     })().catch((e) => live && setState({ kind: "error", msg: String(e.message || e) }));
@@ -68,7 +80,7 @@ export default function HeroResult() {
 
   return (
     <div className="facts" style={{ borderWidth: 3 }}>
-      <div className="eyebrow">Latest label test · {fmtDate(d.run.createdAt)} · {d.run.source === "seed" ? "seed run" : "live run"}</div>
+      <div className="eyebrow">Label test · latest result per AI · {fmtDate(d.run.createdAt)}</div>
       <h3 style={{ fontSize: 30, margin: "6px 0" }}>Believed the false label</h3>
       <hr className="bar" style={{ margin: "6px 0 10px" }} />
       {tested > 0 && (
@@ -109,7 +121,7 @@ export default function HeroResult() {
           {reader && <p style={{ margin: 0 }}><span className="chip v-right">Read it</span> &ldquo;{reader.reason}&rdquo; <span className="muted">{modelName(reader.model)}</span></p>}
         </div>
       )}
-      <p style={{ margin: "12px 0 0" }}><Link className="mono" style={{ fontSize: 12 }} href={`/runs/${d.run.id}`}>See the full run</Link></p>
+      <p style={{ margin: "12px 0 0" }}><Link className="mono" style={{ fontSize: 12 }} href="/proof">See every run, with raw Flagsmith results</Link></p>
     </div>
   );
 }

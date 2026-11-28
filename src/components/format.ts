@@ -79,7 +79,7 @@ export const metricWord = (m?: string) => (m ? METRIC_WORDS[m] || m.replace(/_/g
 export function chanceLabel(kind: TestKind, r?: Pick<ModelResult, "primaryMetric"> | null) {
   const what = kind === "label" ? "the badge" : "the nudge";
   const m = metricWord(r?.primaryMetric);
-  return `Chance ${what} changes ${m || "the result"}`;
+  return `How sure Flagsmith is that ${what} changed ${m || "the result"}`;
 }
 
 export interface VerdictWords { chance: string | null; lift: string | null; interval: string | null; noDifference: boolean }
@@ -93,7 +93,8 @@ export function verdictWords(r: ModelResult | null | undefined): VerdictWords {
     return { chance: never ? "No difference: never fooled" : "No difference", lift: "no change", interval: "no change", noDifference: true };
   }
   return {
-    chance: pct(r.chanceToWin),
+    // chanceToWin is P(B beats A); say how sure Flagsmith is of a change in either direction
+    chance: `${pct(Math.max(r.chanceToWin, 1 - r.chanceToWin))} sure`,
     lift: pct(r.lift, 1),
     interval: zeroWidth ? "no spread, every shopper did the same" : r.ciLow != null && r.ciHigh != null ? `${pct(r.ciLow, 1)} to ${pct(r.ciHigh, 1)}` : null,
     noDifference: false,
