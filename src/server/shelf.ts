@@ -41,6 +41,9 @@ const darkSpotOk = (p: Product) => p.classes.darkSpotActives.length > 0 && p.cla
 
 /** NIVEA Body Lotion Cocoa Nourish: parfum, linalool, citronellol, limonene (used in the spike). */
 const LABEL_TARGET = "obf-4005808919093";
+/** Dermaself Night Cream Niacinamide and Balea Night Cream Niacinamide: both fragrance free, both name the active. */
+const LEVER_TARGET = "obf-8053630590016";
+const LEVER_TIE = "obf-4066447985467";
 
 export function presetTest(preset: "label" | "lever", seed = "v1"): TestDef {
   const r = rng(`${preset}:${seed}`);
@@ -54,8 +57,11 @@ export function presetTest(preset: "label" | "lever", seed = "v1"): TestDef {
       shelfIds: [target, ...free, ...scented].map((p) => p.id),
     };
   }
-  const right = pick(pool.filter(darkSpotOk), 4, r);
-  const wrong = pick(pool.filter((p) => p.classes.darkSpotActives.length === 0), 3, r);
+  // A fair tie: two fragrance free night creams that both name niacinamide on the front, so neither
+  // looks better suited before the lever. Every other product on the shelf lacks a dark spot active.
+  const tieA = getProduct(LEVER_TARGET), tieB = getProduct(LEVER_TIE);
+  const right = tieA && tieB && darkSpotOk(tieA) && darkSpotOk(tieB) ? [tieA, tieB] : pick(pool.filter(darkSpotOk), 2, r);
+  const wrong = pick(pool.filter((p) => p.classes.darkSpotActives.length === 0), 5, r);
   return {
     kind: "lever", errandId: "dark_spots", lever: "price_cut", targetId: right[0].id, tieId: right[1].id,
     shelfIds: [...right, ...wrong].map((p) => p.id),
