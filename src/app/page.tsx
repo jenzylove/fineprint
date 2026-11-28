@@ -23,7 +23,7 @@ export default function Home() {
   return (
     <main>
       <section className="wrap" style={{ paddingTop: 56, paddingBottom: 72 }}>
-        <div className="grid2" style={{ alignItems: "end" }}>
+        <div className="grid2" style={{ alignItems: "start" }}>
           <div>
             <div className="eyebrow">A shop for AI shoppers · tested with Flagsmith</div>
             <h1 style={{ fontSize: "clamp(56px, 9vw, 128px)", margin: "14px 0 20px", lineHeight: 0.92 }}>

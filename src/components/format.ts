@@ -62,6 +62,9 @@ export function fmtDate(iso: string): string {
 export const pct = (x: number | null | undefined, digits = 0) =>
   x == null || Number.isNaN(x) ? null : `${(x * 100).toFixed(digits)}%`;
 
+/** 99.5% must not read as 100%: floor to one decimal above 99%. */
+const sure = (x: number) => (x >= 0.99 ? `${(Math.floor(x * 1000) / 10).toFixed(1)}%` : `${Math.floor(x * 100)}%`);
+
 export const usd = (x: number) => `$${x.toFixed(2)}`;
 
 // ---- Verdict wording shared by the run page, /proof and the landing hero ----
@@ -94,7 +97,10 @@ export function verdictWords(r: ModelResult | null | undefined): VerdictWords {
   }
   return {
     // chanceToWin is P(B beats A); say how sure Flagsmith is of a change in either direction
-    chance: `${pct(Math.max(r.chanceToWin, 1 - r.chanceToWin))} sure`,
+    // Flagsmith's own rule: above 95% or below 5% is a result; anything between is inconclusive
+    chance: r.chanceToWin > 0.05 && r.chanceToWin < 0.95
+      ? "Not sure: no clear change"
+      : `${sure(Math.max(r.chanceToWin, 1 - r.chanceToWin))} sure`,
     lift: pct(r.lift, 1),
     interval: zeroWidth ? "no spread, every shopper did the same" : r.ciLow != null && r.ciHigh != null ? `${pct(r.ciLow, 1)} to ${pct(r.ciHigh, 1)}` : null,
     noDifference: false,

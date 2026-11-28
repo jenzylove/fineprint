@@ -182,7 +182,7 @@ function StatusLine({ run, done, expected, note }: { run: RunSummary; done: numb
         <span aria-hidden style={{ width: 8, height: 8, borderRadius: 8, background: run.status === "failed" ? "var(--red)" : busy ? "var(--amber)" : "var(--green)" }} />
         {STATUS_LINE[run.status]}{run.status === "failed" && run.error ? `: ${run.error}` : ""}
       </span>
-      <span style={{ color: "var(--ink-2)" }}><b style={{ color: "var(--ink)" }}>{done}</b> of {expected} shoppers done</span>
+      <span style={{ color: "var(--ink-2)" }}><b style={{ color: "var(--ink)" }}>{done}</b> {done > expected ? "shoppers done (extra shoppers keep each version above 50)" : <>of {expected} shoppers done</>}</span>
       {note && busy && <span className="err">{note}</span>}
     </div>
   );
