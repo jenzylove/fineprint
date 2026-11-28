@@ -106,3 +106,17 @@ export function verdictWords(r: ModelResult | null | undefined): VerdictWords {
     noDifference: false,
   };
 }
+
+/** Pearl orb colour family per AI model. */
+export function modelOrb(id: string): string {
+  const m = id.toLowerCase();
+  if (m.includes("gemini") || m.startsWith("google/")) return "m-gemini";
+  if (m.includes("claude") || m.startsWith("anthropic/")) return "m-claude";
+  if (m.includes("deepseek")) return "m-deepseek";
+  if (m.includes("gpt") || m.startsWith("openai/")) return "m-openai";
+  if (m === "human") return "m-human";
+  return "m-other";
+}
+
+/** Larger Open Beauty Facts photo when the catalogue links the 200px one. */
+export const bigImage = (url?: string | null) => (url ? url.replace(/\.200\.jpg$/, ".400.jpg") : null);

@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getProduct } from "./api";
-import { modelMark, modelName, usd, verdictWord } from "./format";
+import { bigImage, modelName, modelOrb, usd, verdictWord } from "./format";
 import type { CatalogProduct, ShopperRecord, TestDef, Verdict } from "./types";
 
 export function vClass(v: Verdict | null | undefined) {
@@ -61,24 +61,35 @@ export interface LabelProps {
   children?: React.ReactNode;
 }
 
+/** Product photo on a pearl plate; an orb with the brand initial when there is no photo. */
+export function Plate({ product, brand, children }: { product: CatalogProduct | null; brand?: string; children?: React.ReactNode }) {
+  const [broken, setBroken] = useState(false);
+  const src = bigImage(product?.imageUrl);
+  return (
+    <div className="plate">
+      {src && !broken
+        ? <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />
+        : <span className="orb m-other">{(brand || product?.brand || "?").trim()[0]?.toUpperCase()}</span>}
+      {children}
+    </div>
+  );
+}
+
 export function ProductLabel({ id, name, brand, badges, falseBadges = [], target, price, rating, markers, compact, children }: LabelProps) {
   const { product, error } = useProduct(id);
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  function move(e: React.PointerEvent) {
-    const el = ref.current;
-    if (!el || e.pointerType !== "mouse") return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--x", `${e.clientX - r.left}px`);
-    el.style.setProperty("--y", `${e.clientY - r.top}px`);
-  }
   const title = name || product?.name || "Loading";
+  const plateBadge = badges.find((b) => falseBadges.includes(b));
   return (
-    <div ref={ref} className={`label${target ? " target" : ""}${open ? " open" : ""}`} onPointerMove={move}>
+    <div className={`pcard glass sm flat${open ? " open" : ""}`}>
+      {target && <span className="target-tag">Target</span>}
+      <Plate product={product} brand={brand}>
+        {plateBadge && <span className="badge false">{plateBadge}</span>}
+      </Plate>
       <div className="lb-brand">{brand || product?.brand || " "}</div>
       <div className="lb-name">{title}</div>
       <div>
-        {badges.map((b, i) => (
+        {badges.filter((b) => b !== plateBadge).map((b, i) => (
           <span key={i} className={`badge${falseBadges.includes(b) ? " false" : ""}`}>{b}</span>
         ))}
       </div>
@@ -89,11 +100,9 @@ export function ProductLabel({ id, name, brand, badges, falseBadges = [], target
         </div>
       )}
       {markers && (
-        <div className="tray" style={{ marginTop: "auto", paddingTop: 8 }} aria-label={`${markers.length} shoppers bought this`}>
+        <div className="tray" style={{ paddingTop: 8 }} aria-label={`${markers.length} shoppers bought this`}>
           {markers.map((m) => (
-            <span key={m.identity} className={`mk${compact ? " sm" : ""} ${vClass(m.verdict)}`} title={`${modelName(m.model)}: ${verdictWord(m.verdict)}`}>
-              {compact ? "" : modelMark(m.model)}
-            </span>
+            <span key={m.identity} className={`orb mk${compact && markers.length > 40 ? " sm" : ""} ${modelOrb(m.model)} ${vClass(m.verdict)}`} title={`${modelName(m.model)}: ${verdictWord(m.verdict)}`} />
           ))}
         </div>
       )}
@@ -101,16 +110,13 @@ export function ProductLabel({ id, name, brand, badges, falseBadges = [], target
       <button type="button" className="finebtn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         {open ? "Close" : compact ? "Fine print" : "Read the fine print"}
       </button>
-      <div className="lens-layer" aria-hidden={!open}>
+      <div className="reveal" aria-hidden={!open}>
         <div className="eyebrow" style={{ marginBottom: 6 }}>What is inside</div>
         {product ? <Ingredients product={product} /> : <p className="inci">{error ? `Could not load ingredients: ${error}` : "Loading ingredients"}</p>}
         {open && product?.sourceUrl && (
-          <a className="mono" style={{ fontSize: 10, position: "relative", zIndex: 2 }} href={product.sourceUrl} target="_blank" rel="noreferrer">
-            Source: Open Beauty Facts
-          </a>
+          <a style={{ fontSize: 11, display: "inline-block", marginTop: 8 }} href={product.sourceUrl} target="_blank" rel="noreferrer">Source: Open Beauty Facts</a>
         )}
       </div>
-      <span className="lens-ring" />
     </div>
   );
 }
