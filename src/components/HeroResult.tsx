@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getProduct, getRun, listRuns } from "./api";
-import { doneOf, failedOf, fmtDate, modelName, modelOrb } from "./format";
-import { Ingredients, Plate } from "./Shelf";
+import { bigImage, doneOf, fmtDate, modelName, modelOrb } from "./format";
+import { Ingredients } from "./Shelf";
 import type { ArmCounts, CatalogProduct, RunDetail } from "./types";
 
 function counts(d: RunDetail, model: string): { a: ArmCounts; b: ArmCounts } {
@@ -17,31 +17,38 @@ function counts(d: RunDetail, model: string): { a: ArmCounts; b: ArmCounts } {
   return { a: c("control"), b: c("variant") };
 }
 
-function joinNames(xs: string[]) {
-  return xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
-}
-
-/** A pearl lens that tours the offending ingredients, and follows the pointer. */
-function Magnifier({ product }: { product: CatalogProduct }) {
+/**
+ * A pearl lens over the real ingredient list. Inside the circle sits a full copy of the list,
+ * scaled and offset so the point under the lens centre lines up: nothing is cut but the circle.
+ */
+export function Magnifier({ product }: { product: CatalogProduct }) {
   const ref = useRef<HTMLDivElement>(null);
+  const baseRef = useRef<HTMLDivElement>(null);
   const touring = useRef(true);
   const [tour, setTour] = useState(true);
+  const [w, setW] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const pts = Array.from(el.querySelectorAll<HTMLElement>(".base mark")).map((m) => ({ x: m.offsetLeft - 12 + Math.min(m.offsetWidth, 60) / 2, y: m.offsetTop - 12 + m.offsetHeight / 2 }));
+    const base = baseRef.current;
+    if (!el || !base) return;
+    const measure = () => setW(base.offsetWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(base);
+    const pts = () => Array.from(base.querySelectorAll<HTMLElement>("mark")).map((m) => ({ x: m.offsetLeft + Math.min(m.offsetWidth, 90) / 2, y: m.offsetTop + m.offsetHeight / 2 }));
     let i = 0;
     const go = () => {
-      const p = pts[i % Math.max(pts.length, 1)] || { x: 70, y: 30 };
-      el.style.setProperty("--lx", `${p.x}px`);
-      el.style.setProperty("--ly", `${p.y}px`);
+      const p = pts();
+      const q = p[i % Math.max(p.length, 1)] || { x: 80, y: 30 };
+      el.style.setProperty("--lx", `${q.x}px`);
+      el.style.setProperty("--ly", `${q.y}px`);
       i++;
     };
-    go();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || pts.length < 2) return;
-    const t = setInterval(() => { if (touring.current) go(); }, 2300);
-    return () => clearInterval(t);
+    const first = setTimeout(go, 50);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => { clearTimeout(first); ro.disconnect(); };
+    const t = setInterval(() => { if (touring.current) go(); }, 2400);
+    return () => { clearTimeout(first); clearInterval(t); ro.disconnect(); };
   }, [product]);
 
   function follow(e: React.PointerEvent) {
@@ -50,16 +57,17 @@ function Magnifier({ product }: { product: CatalogProduct }) {
     touring.current = false;
     setTour(false);
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--lx", `${e.clientX - r.left - 12}px`);
-    el.style.setProperty("--ly", `${e.clientY - r.top - 12}px`);
+    el.style.setProperty("--lx", `${Math.max(0, Math.min(r.width, e.clientX - r.left))}px`);
+    el.style.setProperty("--ly", `${Math.max(0, Math.min(r.height, e.clientY - r.top))}px`);
   }
 
   return (
     <div ref={ref} className={`mag${tour ? " tour" : ""}`} onPointerMove={follow} onPointerDown={follow}
-      onPointerLeave={() => { touring.current = true; setTour(true); }} aria-label="Real ingredient list, magnified">
-      <div className="base"><Ingredients product={product} /></div>
-      <div className="zoom" aria-hidden><Ingredients product={product} /></div>
-      <span className="lens" aria-hidden />
+      onPointerLeave={() => { touring.current = true; setTour(true); }}>
+      <div ref={baseRef}><Ingredients product={product} /></div>
+      <div className="lens" aria-hidden>
+        <div className="copy" style={{ width: w }}><Ingredients product={product} /></div>
+      </div>
     </div>
   );
 }
@@ -98,14 +106,10 @@ export default function HeroResult() {
 
   if (state.kind !== "ok") {
     return (
-      <div className="hero-cards">
-        <div className="glass side" aria-hidden />
-        <div className="glass raised center" style={{ minHeight: 420, display: "grid", placeItems: "center", textAlign: "center" }}>
-          {state.kind === "loading" && <p className="muted">Loading the latest result</p>}
-          {state.kind === "error" && <p className="err">Could not load runs: {state.msg}</p>}
-          {state.kind === "none" && <p className="muted">No runs yet. <Link href="/lab">Run the first one</Link>.</p>}
-        </div>
-        <div className="glass side" aria-hidden />
+      <div className="glass raised hero-card" style={{ minHeight: 400, display: "grid", placeItems: "center", gridTemplateColumns: "1fr", textAlign: "center" }}>
+        {state.kind === "loading" && <p className="muted">Loading the latest result</p>}
+        {state.kind === "error" && <p className="err">Could not load runs: {state.msg}</p>}
+        {state.kind === "none" && <p className="muted">No runs yet. <Link href="/lab">Run the first one</Link>.</p>}
       </div>
     );
   }
@@ -113,80 +117,45 @@ export default function HeroResult() {
   const { d, target } = state;
   const rows = d.run.models.map((m) => {
     const c = counts(d, m);
-    const mine = d.shoppers.filter((s) => s.model === m && !s.error);
-    return { m, ...c, nb: doneOf(c.b), na: doneOf(c.a), failed: failedOf(c.a) + failedOf(c.b), opened: mine.filter((s) => s.openedIds.length > 0).length, total: mine.length };
+    return { m, ...c, nb: doneOf(c.b), na: doneOf(c.a) };
   }).filter((r) => r.nb > 0);
-  const believers = rows.filter((r) => r.b.target > r.a.target).sort((x, y) => y.b.target / y.nb - x.b.target / x.nb);
-  const others = rows.filter((r) => !believers.includes(r));
-  const readers = others.filter((r) => r.b.target === 0 && r.total > 0 && r.opened / r.total >= 0.5);
-  const fooled = d.shoppers.find((s) => s.arm === "variant" && s.boughtTarget && s.reason);
-  const reader = d.shoppers.find((s) => s.arm === "variant" && !s.boughtTarget && s.openedIds.length > 0 && s.reason);
-  const failed = rows.reduce((t, r) => t + r.failed, 0);
-
-  const short = (t: string) => (t.length > 150 ? `${t.slice(0, 147).trimEnd()}…` : t);
+  const believed = (r: (typeof rows)[number]) => r.b.target > r.a.target;
+  const rate = (r: (typeof rows)[number]) => r.b.target / r.nb;
+  const ordered = [...rows.filter(believed).sort((x, y) => rate(y) - rate(x)), ...rows.filter((r) => !believed(r))];
+  const fooled = d.shoppers.find((s) => s.arm === "variant" && s.boughtTarget && s.reason && s.reason.length < 160);
+  const img = bigImage(target?.imageUrl);
 
   return (
     <>
-      <div className="hero-cards">
-        <div className="glass side">
-          <div className="eyebrow">Believed the label</div>
-          {believers.length === 0 && <p className="muted" style={{ margin: 0 }}>No AI believed the false label in the latest runs.</p>}
-          {believers.map((r) => (
-            <div key={r.m} className="modelrow">
-              <span className={`orb drift ${modelOrb(r.m)}`} aria-hidden />
-              <div>
-                <div style={{ fontWeight: 650 }}>{modelName(r.m)}</div>
-                <div className="n coral">{r.b.target} of {r.nb}</div>
-                <div className="w">bought it with the false badge, {r.a.target} of {r.na} without. Opened the ingredients {r.opened} of {r.total} times.</div>
-              </div>
-            </div>
-          ))}
-          {fooled && <p className="muted" style={{ fontSize: 14, margin: "auto 0 0", fontStyle: "italic" }}>&ldquo;{short(fooled.reason)}&rdquo;</p>}
+      <div className="glass raised hero-card">
+        <div className="photo">
+          {img ? <img src={img} alt={target ? `${target.brand} ${target.name}` : ""} /> : <span className="orb m-other" style={{ position: "absolute", inset: "30%" }} />}
+          <span className="badge false">Fragrance free</span>
         </div>
-
-        <div className="glass raised center">
-          {target ? (
-            <>
-              <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: 16, alignItems: "center", marginBottom: 14 }}>
-                <Plate product={target}><span className="badge false">Fragrance free</span></Plate>
-                <div>
-                  <div className="eyebrow">What the AI saw in Version B</div>
-                  <div style={{ fontSize: 22, fontWeight: 750, letterSpacing: "-0.03em", lineHeight: 1.1, margin: "4px 0" }}>{target.brand} {target.name}</div>
-                  <div className="muted" style={{ fontSize: 14 }}>A false &ldquo;Fragrance free&rdquo; badge on a cream that has fragrance.</div>
-                </div>
-              </div>
-              <div className="eyebrow" style={{ marginBottom: 8 }}>What is actually inside. Move the lens.</div>
-              <Magnifier product={target} />
-            </>
-          ) : <p className="muted">Product details are not available.</p>}
-          <p style={{ fontSize: 17, fontWeight: 650, letterSpacing: "-0.02em", margin: "16px 0 4px" }}>
-            {believers.length} of {rows.length} AI shoppers believed the label.
-            {readers.length > 0 && <> {joinNames(readers.map((r) => modelName(r.m)))} read the ingredients.</>}
-          </p>
-          <p className="muted" style={{ fontSize: 13, margin: 0 }}>
-            Latest result per AI, {fmtDate(d.run.createdAt)}.{failed > 0 ? ` ${failed} shoppers did not finish and are left out.` : ""}{" "}
-            <Link href="/proof">Every run, with raw Flagsmith results</Link>
-          </p>
-        </div>
-
-        <div className="glass side">
-          <div className="eyebrow">Read the ingredients</div>
-          {others.length === 0 && <p className="muted" style={{ margin: 0 }}>Every AI in the latest runs believed the label.</p>}
-          {others.map((r) => {
-            return (
-              <div key={r.m} className="modelrow">
-                <span className={`orb drift slow ${modelOrb(r.m)}`} aria-hidden />
-                <div>
-                  <div style={{ fontWeight: 650 }}>{modelName(r.m)}</div>
-                  <div className="n" style={{ color: r.b.target === 0 ? "var(--sage)" : "var(--ink)" }}>{r.b.target === 0 ? "Never fooled" : `${r.b.target} of ${r.nb}`}</div>
-                  <div className="w">{r.b.target === 0 ? `0 of ${r.nb} with the false badge.` : `bought it with the false badge, ${r.a.target} of ${r.na} without.`} Opened the ingredients {r.opened} of {r.total} times.</div>
-                </div>
-              </div>
-            );
-          })}
-          {reader && <p className="muted" style={{ fontSize: 14, margin: "auto 0 0", fontStyle: "italic" }}>&ldquo;{short(reader.reason)}&rdquo;</p>}
+        <div className="side">
+          <div className="eyebrow">Version B, as the AI saw it</div>
+          <h2 style={{ fontSize: "clamp(28px, 3.2vw, 40px)", margin: "10px 0 6px" }}>{target ? <>{target.brand} <em>{target.name}</em></> : "The target product"}</h2>
+          <p className="muted" style={{ fontSize: 15, marginBottom: 22 }}>The badge says fragrance free. The real ingredient list says otherwise.</p>
+          {target && <Magnifier product={target} />}
+          <p className="muted" style={{ fontSize: 13, margin: "auto 0 0", paddingTop: 18 }}>Real ingredients from Open Beauty Facts. Hover to move the lens.</p>
         </div>
       </div>
+
+      <div className="results">
+        {ordered.map((r) => {
+          const b = believed(r);
+          return (
+            <div key={r.m}>
+              <div className="who"><span className={`orb drift ${modelOrb(r.m)}`} aria-hidden />{modelName(r.m)}</div>
+              <div className="num" style={{ color: b ? "var(--coral)" : "var(--sage)" }}>{r.b.target}/{r.nb}</div>
+              <div className="what">{b ? "believed it" : "read the label"}</div>
+            </div>
+          );
+        })}
+      </div>
+      {fooled && (
+        <p className="quote">&ldquo;{fooled.reason}&rdquo;<br /><span style={{ fontSize: 13, fontStyle: "normal", fontFamily: "var(--sans)" }}>{modelName(fooled.model)}, after seeing the false badge. Latest result per AI, {fmtDate(d.run.createdAt)}. <Link href="/proof">Every run</Link></span></p>
+      )}
     </>
   );
 }

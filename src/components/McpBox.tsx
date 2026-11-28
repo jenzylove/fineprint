@@ -7,10 +7,10 @@ export default function McpBox() {
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/api/mcp`;
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "stretch" }}>
-      <code className="mono" style={{ fontSize: 14, background: "var(--plate)", color: "#3e322a", borderRadius: 14, padding: "13px 16px", flex: "1 1 260px", wordBreak: "break-all" }}>{url}</code>
-      <button className="pill sm" onClick={() => { navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>
-        {copied ? "Copied" : "Copy"}
+    <div className="mcp-line">
+      <code>{url}</code>
+      <button className="pill light sm" onClick={() => { navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>
+        {copied ? "Copied" : "Copy address"}
       </button>
     </div>
   );

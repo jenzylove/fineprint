@@ -1,14 +1,8 @@
 import Link from "next/link";
 import HeroResult from "@/components/HeroResult";
 import McpBox from "@/components/McpBox";
-import Ribbon, { RibbonDivider } from "@/components/Ribbon";
-
-const STEPS = [
-  { n: "1", t: "A real shelf", d: "Real moisturisers from Open Beauty Facts, each with its real ingredient list." },
-  { n: "2", t: "An errand", d: "Each AI shopper is told what the person needs, like “fragrance free, I have eczema”." },
-  { n: "3", t: "Flagsmith picks the version", d: "For every shopper, Flagsmith decides: Version A, the plain shelf, or Version B, with one change." },
-  { n: "4", t: "Verdict, then ship", d: "Every buy is scored against the real ingredients. Flagsmith says if B changed the pick. Ship the winner." },
-];
+import Ribbon from "@/components/Ribbon";
+import Anatomy from "@/components/Anatomy";
 
 const FAQ = [
   ["Are these real AI models?", "Yes. Every shopper is a real session with a model such as Claude, Gemini, GPT or DeepSeek. Each one reads the shop, may open product pages, and buys one product with a one line reason."],
@@ -20,120 +14,80 @@ const FAQ = [
   ["Is this medical advice?", "No. It shows how AI shoppers read labels. It does not tell anyone what is safe for their skin."],
 ];
 
-const ORBS = ["m-claude", "m-gemini", "m-deepseek", "m-openai"];
-
 export default function Home() {
   return (
     <main>
       <section className="hero">
-        <Ribbon className="ribbon" style={{ inset: 0, width: "100%", height: "100%" }} />
+        <Ribbon className="ribbon" style={{ top: 0, left: 0, width: "100%", height: 980 }} />
         <div className="wrap">
           <div className="hero-head">
-            <div className="eyebrow" style={{ marginBottom: 14 }}>A real shop for AI shoppers, tested with Flagsmith</div>
-            <h1 className="h-display">Does your AI read the fine print?</h1>
+            <div className="eyebrow" style={{ marginBottom: 18 }}>A real shop for AI shoppers, tested with Flagsmith</div>
+            <h1 className="h-display">Does your AI read <br className="br-d" />the <em>fine print</em>?</h1>
             <p className="lede">Hundreds of AI shoppers buy skincare for people. Flagsmith tests what changes their pick: the label, the price, or what is actually inside.</p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <Link className="pill" href="/lab">Run your own test</Link>
               <Link className="pill light" href="/shop">Shop yourself</Link>
             </div>
           </div>
-          <div className="phone-only" style={{ margin: "28px -16px 0" }}><RibbonDivider /></div>
           <HeroResult />
         </div>
       </section>
 
-      <RibbonDivider />
-
-      <section className="sec">
+      <section className="band sand">
         <div className="wrap">
-          <div className="eyebrow">How it works</div>
-          <h2 className="h-sec">Four steps, one flag.</h2>
-          <p className="lede" style={{ marginBottom: 32 }}>Flagsmith decides which version each AI shopper sees, counts what it bought, and tells you if the change mattered.</p>
-          <div className="steps">
-            {STEPS.map((s, i) => (
-              <div key={s.n} className={`glass${i === 2 ? " raised" : ""}`}>
-                <span className={`orb num ${ORBS[i]}`}>{s.n}</span>
-                <h3 style={{ fontSize: 22 }}>{s.t}</h3>
-                <p className="muted" style={{ fontSize: 15, margin: 0 }}>{s.d}</p>
-              </div>
-            ))}
+          <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
+            <div className="eyebrow">How it works</div>
+            <h2 className="h-sec" style={{ marginTop: 12 }}>Four steps, <em>one flag</em>.</h2>
+            <p className="lede" style={{ margin: "0 auto" }}>Flagsmith decides which version each AI shopper sees, counts what it bought, and tells you if the change mattered.</p>
           </div>
-          <div className="glass flat" style={{ marginTop: 24, padding: "18px 22px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }} aria-label="Shelf and errand go to Flagsmith, which sends each shopper to version A or B; buys are scored, then the winner ships">
-            <span>Shelf and errand</span><span className="muted">→</span>
-            <span className="pill sm" style={{ boxShadow: "none" }}>Flagsmith</span><span className="muted">→</span>
-            <span>Version A, plain</span><span className="muted">or</span><span className="coral">Version B, one change</span><span className="muted">→</span>
-            <span>AI shopper buys</span><span className="muted">→</span>
-            <span>Scored on real ingredients</span><span className="muted">→</span>
-            <span style={{ color: "var(--sage)" }}>Ship the winner</span>
-          </div>
-          <div style={{ marginTop: 32 }}><Link className="pill" href="/lab">Run your own test</Link></div>
+          <Anatomy productId="obf-9314807081096" />
+          <div style={{ textAlign: "center", marginTop: 56 }}><Link className="pill" href="/lab">Run your own test</Link></div>
         </div>
       </section>
 
-      <RibbonDivider flip />
-
-      <section className="sec">
-        <div className="wrap grid2" style={{ alignItems: "center" }}>
-          <div>
-            <div className="eyebrow">Bring your own AI</div>
-            <h2 className="h-sec">Point your own AI at the shop.</h2>
-            <p className="lede">Add this address as an MCP server in Claude, ChatGPT or any agent that speaks MCP. Ask it to buy a fragrance free moisturiser. Flagsmith picks the version it sees, and its buy is counted.</p>
-          </div>
-          <div className="glass raised pad">
-            <div style={{ display: "flex", gap: 10, marginBottom: 18 }}>
-              {ORBS.map((o, i) => <span key={o} className={`orb drift${i % 2 ? " slow" : ""} ${o}`} style={{ width: 30, height: 30 }} aria-hidden />)}
-            </div>
-            <div className="eyebrow" style={{ marginBottom: 8 }}>MCP address</div>
-            <McpBox />
-            <p className="muted" style={{ fontSize: 14, marginTop: 14 }}>Tools: <span className="mono">search_shelf</span>, <span className="mono">open_product</span>, <span className="mono">buy</span>.</p>
-            <p style={{ margin: 0, fontSize: 15 }}>Rather shop by hand? <Link href="/shop">Open the shop</Link>. After you buy, it tells you which version you saw.</p>
-          </div>
+      <section className="band cocoa">
+        <div className="floaters" aria-hidden>
+          <span className="orb drift m-claude" style={{ width: 70, height: 70, right: "7%", top: "14%" }} />
+          <span className="orb drift slow m-gemini" style={{ width: 38, height: 38, right: "4%", top: "44%" }} />
+          <span className="orb drift m-deepseek" style={{ width: 24, height: 24, right: "11%", top: "78%" }} />
+        </div>
+        <div className="wrap" style={{ maxWidth: 980 }}>
+          <div className="eyebrow">Bring your own AI</div>
+          <h2 className="h-sec" style={{ marginTop: 12, maxWidth: 640 }}>Point your own AI <em>at the shop</em>.</h2>
+          <p className="lede">Add this address as an MCP server in Claude, ChatGPT or any agent that speaks MCP, and ask it to buy a fragrance free moisturiser. Flagsmith picks the version it sees, and its buy is counted.</p>
+          <McpBox />
+          <p className="muted" style={{ fontSize: 14, marginTop: 16 }}>Tools: <span className="mono">search_shelf</span>, <span className="mono">open_product</span>, <span className="mono">buy</span>. Rather shop by hand? <Link href="/shop">Open the shop</Link>; after you buy, it tells you which version you saw.</p>
         </div>
       </section>
 
-      <RibbonDivider />
-
-      <section className="sec">
+      <section className="band">
         <div className="wrap">
           <div className="eyebrow">Honest by design</div>
-          <h2 className="h-sec">What is real, and what is not.</h2>
-          <div className="grid2" style={{ marginTop: 24 }}>
-            {([
-              ["Real", "var(--sage)", [
-                ["Products and ingredients", "Real, from Open Beauty Facts, with a source link on every product."],
-                ["Shoppers", "Real model sessions. Every reason on screen is what the model wrote."],
-                ["Verdicts", "Computed by our own self hosted, open source Flagsmith. The raw results are on the proof page."],
-              ]],
-              ["Demo", "var(--amber)", [
-                ["Prices, ratings, reviews, delivery", "Demo shop values, fixed per product, the same for every shopper."],
-                ["The store", "A test shop. Nothing is sold, charged or shipped."],
-                ["The false badge", "Put there on purpose in Version B, to see who believes it."],
-              ]],
-            ] as [string, string, string[][]][]).map(([title, color, items]) => (
-              <div key={title} className="glass pad">
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                  <span className="dot" style={{ ["--v" as string]: color, width: 10, height: 10 }} />
-                  <h3 style={{ fontSize: 24 }}>{title}</h3>
-                </div>
-                {items.map(([k, v]) => (
-                  <div key={k} className="row" style={{ display: "block" }}>
-                    <div style={{ fontWeight: 650, color: "var(--ink)" }}>{k}</div>
-                    <div>{v}</div>
-                  </div>
-                ))}
-              </div>
-            ))}
+          <h2 className="h-sec" style={{ marginTop: 12 }}>What is real, <em>and what is not</em>.</h2>
+          <div className="labellist">
+            <div>
+              <h3><span className="dot" style={{ ["--v" as string]: "var(--sage)" }} />Real</h3>
+              <div className="li"><span>Products</span><span>Real, from Open Beauty Facts, with a source link on every product.</span></div>
+              <div className="li"><span>Ingredients</span><span>The real ingredient list, exactly as published.</span></div>
+              <div className="li"><span>Shoppers</span><span>Real model sessions. Every reason on screen is what the model wrote.</span></div>
+              <div className="li"><span>Verdicts</span><span>Computed by our own self hosted, open source Flagsmith. Raw results on the proof page.</span></div>
+            </div>
+            <div>
+              <h3><span className="dot" style={{ ["--v" as string]: "var(--amber)" }} />Demo shop value</h3>
+              <div className="li"><span>Prices, ratings</span><span>Fixed per product, the same for every shopper.</span></div>
+              <div className="li"><span>Reviews, delivery</span><span>Demo values, fixed per product.</span></div>
+              <div className="li"><span>The store</span><span>A test shop. Nothing is sold, charged or shipped.</span></div>
+              <div className="li"><span>The false badge</span><span>Put there on purpose in Version B, to see who believes it.</span></div>
+            </div>
           </div>
-          <p style={{ marginTop: 24 }}><Link href="/proof">See every stored run</Link></p>
+          <p style={{ marginTop: 28 }}><Link href="/proof">See every stored run</Link></p>
         </div>
       </section>
 
-      <RibbonDivider flip />
-
-      <section className="sec">
-        <div className="wrap" style={{ maxWidth: 920 }}>
+      <section className="band sand">
+        <div className="wrap" style={{ maxWidth: 900 }}>
           <div className="eyebrow">Questions</div>
-          <h2 className="h-sec" style={{ marginBottom: 24 }}>Plain answers.</h2>
+          <h2 className="h-sec" style={{ marginTop: 12, marginBottom: 28 }}>Plain <em>answers</em>.</h2>
           {FAQ.map(([q, a]) => (
             <details key={q} className="faq">
               <summary>{q}</summary>

@@ -36,25 +36,25 @@ export default function ShopView() {
     <main>
       <section className="wrap" style={{ paddingTop: 48, paddingBottom: 24 }}>
         <div className="eyebrow">The live shop</div>
-        <h1 className="h-display" style={{ fontSize: "clamp(44px, 7vw, 92px)", margin: "12px 0 16px" }}>Shop like an AI would.</h1>
+        <h1 className="h-display" style={{ fontSize: "clamp(44px, 7vw, 92px)", margin: "12px 0 16px" }}>Shop like an <em>AI</em> would.</h1>
         {errand && <p className="lede">Your errand: &ldquo;{errand.ask}&rdquo;</p>}
         <p className="muted" style={{ fontSize: 15 }}>Flagsmith picked which version of this shelf you see. You will find out which after you buy. Prices and ratings are demo shop values.</p>
       </section>
 
       <section className="wrap" style={{ paddingBottom: 64, display: "grid", gap: 20 }}>
         {bought && (
-          <div className={`glass raised pad ${vClass(bought.verdict)}`} role="status" style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          <div className={vClass(bought.verdict)} role="status" style={{ display: "flex", gap: 16, alignItems: "center", padding: "20px 0", borderTop: "1px solid var(--hair-strong)", borderBottom: "1px solid var(--hair)" }}>
             <span className="orb drift m-human" aria-hidden />
             <div>
               <div className="eyebrow">Thanks for shopping</div>
-              <h3 style={{ fontSize: 28 }}>You saw {armName(bought.arm)}.</h3>
+              <h3 style={{ fontSize: 32 }}>You saw <em>{armName(bought.arm)}</em>.</h3>
               <p style={{ margin: "6px 0 0" }}>{bought.verdict ? <>Your buy: <span className="chip">{verdictWord(bought.verdict)}</span> for this errand.</> : "Your buy is counted."}</p>
             </div>
           </div>
         )}
 
         {openId && item && (
-          <div ref={panel} className="glass raised pad" style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", alignItems: "start" }}>
+          <div ref={panel} className="glass raised" style={{ padding: 22, display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", alignItems: "start" }}>
             <div style={{ maxWidth: 260 }}><Plate product={product} brand={item.brand} /></div>
             <div style={{ gridColumn: "span 2", minWidth: 0 }}>
               <div className="eyebrow">{item.brand}</div>
@@ -77,7 +77,7 @@ export default function ShopView() {
           : !shelf ? <p className="empty">Loading the shelf</p>
           : shelf.items.length === 0 ? <p className="empty">The shelf is empty.</p>
           : (
-            <div className="glass pad" style={{ padding: 18 }}>
+            <div>
               <div className="shelf">
                 {shelf.items.map((it) => (
                   <ProductLabel key={it.id} id={it.id} name={it.name} brand={it.brand} price={it.priceUsd} rating={it.rating} badges={it.badges}>

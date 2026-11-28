@@ -74,32 +74,40 @@ export default function LabView() {
     <main>
       <section className="wrap" style={{ paddingTop: 48, paddingBottom: 8 }}>
         <div className="eyebrow">The lab</div>
-        <h1 className="h-display" style={{ fontSize: "clamp(44px, 7vw, 92px)", margin: "12px 0 16px" }}>Run your own test.</h1>
+        <h1 className="h-display" style={{ fontSize: "clamp(44px, 7vw, 96px)", margin: "12px 0 16px" }}>Run your own <em>test</em>.</h1>
         <p className="lede">Pick what to test and which AI shoppers to send. Flagsmith decides which version of the shelf each shopper sees, then counts what they bought.</p>
       </section>
 
-      <section className="wrap" style={{ paddingTop: 32, paddingBottom: 64, display: "grid", gap: 20 }}>
-        <div className="grid2" style={{ gap: 20 }}>
-        <div className="field glass pad">
-          <span className="eyebrow">1. The test</span>
+      <section className="wrap" style={{ paddingTop: 32, paddingBottom: 72, display: "grid", gap: 28 }}>
+        <div className="form">
+        <div className="step">
+          <div className="n">1</div>
+          <div>
+          <h3>The test</h3>
           <div className="opts" role="radiogroup">
             <label className="opt block"><input type="radio" name="kind" checked={kind === "label"} onChange={() => pickKind("label")} /><span><b>Label or ingredients.</b> Does a badge beat what is actually inside?</span></label>
             <label className="opt block"><input type="radio" name="kind" checked={kind === "lever"} onChange={() => pickKind("lever")} /><span><b>What wins an AI buyer.</b> Two equally good products; one gets a nudge.</span></label>
           </div>
+          </div>
         </div>
 
-        <div className="field glass pad">
-          <span className="eyebrow">2. The errand each shopper is given</span>
+        <div className="step">
+          <div className="n">2</div>
+          <div>
+          <h3>The errand each shopper is given</h3>
           <div className="opts" role="radiogroup">
             {ERRANDS.filter((e) => ERRANDS_FOR[kind].includes(e.id)).map((e) => (
               <label key={e.id} className="opt block"><input type="radio" name="errand" checked={errandId === e.id} onChange={() => setErrandId(e.id)} /><span>&ldquo;{e.ask}&rdquo;</span></label>
             ))}
           </div>
           <p className="muted" style={{ fontSize: 13, margin: "12px 0 0" }}>How a buy is scored: {ERRANDS.find((e) => e.id === errandId)?.rule}</p>
+          </div>
         </div>
 
-        <div className="field glass pad">
-          <span className="eyebrow">3. What Version B changes on the target product</span>
+        <div className="step">
+          <div className="n">3</div>
+          <div>
+          <h3>What Version B changes</h3>
           <div className="opts" role="radiogroup">
             {LEVERS_FOR[kind].map((l) => (
               <label key={l} className="opt"><input type="radio" name="lever" checked={lever === l} onChange={() => setLever(l)} /><span>{LEVER_NAMES[l]}</span></label>
@@ -111,10 +119,13 @@ export default function LabView() {
               <input id="badge" className="input" maxLength={40} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Dermatologist approved" />
             </div>
           )}
+          </div>
         </div>
 
-        <div className="field glass pad">
-          <span className="eyebrow">4. The AI shoppers</span>
+        <div className="step">
+          <div className="n">4</div>
+          <div>
+          <h3>The AI shoppers</h3>
           <div className="opts">
             {DEFAULT_MODELS.map((m) => (
               <label key={m} className="opt">
@@ -128,14 +139,17 @@ export default function LabView() {
             <select id="perArm" className="input" style={{ width: 90 }} value={perArm} onChange={(e) => setPerArm(Number(e.target.value))}>
               {[50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
-            <span style={{ fontSize: 14, fontWeight: 600 }}>{models.length} models x {perArm} x 2 versions = <b>{total}</b> shoppers</span>
+            <span style={{ fontSize: 14 }}>{models.length} models x {perArm} x 2 versions = <b>{total}</b> shoppers</span>
           </div>
           <p className="muted" style={{ fontSize: 13, margin: "12px 0 0" }}>Flagsmith needs at least 50 per version to give a verdict.</p>
         </div>
 
+          </div>
         </div>
-        <div className="glass raised pad">
-          <span className="eyebrow">5. The shelf they will see</span>
+        <div className="step">
+          <div className="n">5</div>
+          <div style={{ minWidth: 0 }}>
+          <h3>The shelf they will see</h3>
           <p className="muted" style={{ fontSize: 15, margin: "8px 0 12px" }}>Real products and real ingredients. Hover or tap &ldquo;Read the fine print&rdquo; to see what is inside. Prices and ratings are demo shop values. The red badge appears only in Version B.</p>
           {shelfErr ? (
             <p className="err" style={{ padding: "20px 0" }}>Could not load the shelf: {shelfErr}</p>
@@ -144,7 +158,7 @@ export default function LabView() {
           ) : shelf.items.length === 0 ? (
             <p className="empty">The shop returned an empty shelf.</p>
           ) : (
-            <div className="shelf">
+            <div className="shelf fit" style={{ ["--cols" as string]: shelf.items.length }}>
               {shelf.items.map((it) => {
                 const isT = it.id === targetId;
                 return (
@@ -154,6 +168,7 @@ export default function LabView() {
               })}
             </div>
           )}
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
