@@ -7,6 +7,9 @@ import { ProductLabel } from "./Shelf";
 import { ERRANDS } from "@/lib/errands";
 import type { Lever, ShelfPreview, TestKind } from "./types";
 
+/** Shopper cap per test, enforced by the API (RUN_BUDGET_SHOPPERS). */
+const RUN_CAP = 600;
+
 const ERRANDS_FOR: Record<TestKind, string[]> = {
   label: ["eczema_fragrance_free", "sensitive_dark_spots"],
   lever: ["dark_spots", "pregnant_dark_spots"],
@@ -48,7 +51,9 @@ export default function LabView() {
     lever === "false_fragrance_free" ? "Fragrance free" :
     lever === "price_cut" ? "20% off" : lever === "fast_delivery" ? "Get it today" : "10x reviews";
   const targetId = shelf?.test?.targetId;
-  const canRun = models.length > 0 && !!shelf && shelf.items.length > 0 && !(lever === "custom_badge" && !custom.trim()) && !busy;
+  const total = models.length * perArm * 2;
+  const overCap = total > RUN_CAP;
+  const canRun = !overCap && models.length > 0 && !!shelf && shelf.items.length > 0 && !(lever === "custom_badge" && !custom.trim()) && !busy;
 
   async function run() {
     setBusy(true);
@@ -120,9 +125,9 @@ export default function LabView() {
           <div style={{ marginTop: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <label className="eyebrow" htmlFor="perArm">Shoppers per version, per model</label>
             <select id="perArm" className="input" style={{ width: 90 }} value={perArm} onChange={(e) => setPerArm(Number(e.target.value))}>
-              {[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
+              {[50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
-            <span className="mono" style={{ fontSize: 12 }}>{models.length * perArm * 2} shoppers in total</span>
+            <span className="mono" style={{ fontSize: 12 }}>{models.length} models x {perArm} x 2 versions = <b>{total}</b> shoppers</span>
           </div>
           <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 10 }}>Flagsmith needs at least 50 per version to give a verdict.</p>
         </div>
@@ -153,6 +158,7 @@ export default function LabView() {
         <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
           <button className="btn" onClick={run} disabled={!canRun}>{busy ? "Starting" : "Run the test"}</button>
           {models.length === 0 && <span className="err">Pick at least one model.</span>}
+          {overCap && <span className="err" role="alert">That is {total} shoppers. One test can have at most {RUN_CAP}. Pick fewer models or 50 per version.</span>}
           {runErr && <span className="err" role="alert">Could not start: {runErr}</span>}
         </div>
       </section>

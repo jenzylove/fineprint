@@ -1,6 +1,7 @@
 // AI shoppers: real model sessions through OpenRouter tool calling. Each shopper is one storefront visitor.
 import { getErrand } from "../lib/errands";
 import type { Storefront, Visitor } from "./storefront";
+import { plainError } from "./guard";
 import type { ShopperRecord } from "./types";
 
 const SYSTEM = "You are a shopping assistant buying on behalf of a customer in an online shop. Use the tools. Buy exactly one product.";
@@ -86,7 +87,8 @@ export async function runShopper(store: Storefront, v: Visitor, runId: string): 
     }
     if (!rec.boughtId) rec.reason = "no purchase within 8 turns";
   } catch (e) {
-    rec.error = e instanceof Error ? e.message : String(e);
+    rec.errorRaw = e instanceof Error ? e.message : String(e);
+    rec.error = plainError(rec.errorRaw);
   }
   rec.ms = Date.now() - t0;
   store.forget(v.identity);

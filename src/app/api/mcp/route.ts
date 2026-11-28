@@ -1,13 +1,14 @@
 // MCP over streamable HTTP (JSON responses, no server stream). Tools: search_shelf, open_product, buy.
 // Each MCP session is one Flagsmith identity; trait model = clientInfo.name.
 import { randomUUID } from "node:crypto";
+import { allow, clientIp, TtlMap } from "@/server/guard";
 import { liveBuy, liveErrand, liveOpen, liveShelf, liveVisitor } from "@/server/live";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const g = globalThis as unknown as { __fpMcp?: Map<string, string> };
-const sessions = (g.__fpMcp ??= new Map<string, string>()); // session id -> client name
+const g = globalThis as unknown as { __fpMcp?: TtlMap<string> };
+const sessions = (g.__fpMcp ??= new TtlMap<string>(5000, 60 * 60 * 1000)); // session id -> client name
 
 const TOOLS = [
   { name: "search_shelf", description: "Show the products in the Fineprint shop, with prices, ratings and badges.",
@@ -20,7 +21,7 @@ const TOOLS = [
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 type Reply = { result?: unknown; error?: { code: number; message: string }; newSid?: string };
 
-async function handle(msg: any, sid: string | null): Promise<Reply> {
+async function handle(msg: any, sid: string | null, ip: string): Promise<Reply> {
   const p = msg.params ?? {};
   switch (msg.method) {
     case "initialize": {
@@ -44,6 +45,7 @@ async function handle(msg: any, sid: string | null): Promise<Reply> {
       let out: unknown;
       if (p.name === "search_shelf") out = await liveShelf(v);
       else if (p.name === "open_product") out = await liveOpen(v, String(p.arguments?.id ?? ""));
+      else if (p.name === "buy" && !allow(`buy:${ip}`, 20, 60 * 60 * 1000)) out = { error: "Too many purchases from your address. Please try again in an hour." };
       else if (p.name === "buy") out = await liveBuy(v, String(p.arguments?.id ?? ""), String(p.arguments?.reason ?? ""));
       else return { error: { code: -32602, message: `unknown tool ${p.name}` } };
       const isError = !!out && typeof out === "object" && "error" in out;
@@ -54,6 +56,8 @@ async function handle(msg: any, sid: string | null): Promise<Reply> {
 }
 
 export async function POST(req: Request) {
+  if (!allow(`mcp:${clientIp(req)}`, 60, 60_000))
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Too many calls from your address. Please wait a minute." } }, { status: 429 });
   const body = await req.json().catch(() => null);
   if (!body) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }, { status: 400 });
   let sid = req.headers.get("mcp-session-id");
@@ -63,7 +67,7 @@ export async function POST(req: Request) {
   for (const m of msgs) {
     const isRequest = m?.id !== undefined && m?.id !== null;
     try {
-      const r = await handle(m, sid);
+      const r = await handle(m, sid, clientIp(req));
       if (r.newSid) sid = r.newSid;
       if (isRequest) replies.push(r.error ? { jsonrpc: "2.0", id: m.id, error: r.error } : { jsonrpc: "2.0", id: m.id, result: r.result });
     } catch (e: any) {

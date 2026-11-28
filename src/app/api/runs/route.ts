@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listRuns } from "@/server/db";
+import { ALLOWED_MODELS, clientIp } from "@/server/guard";
 import { boot, createRun } from "@/server/runs";
 import { presetTest, validateTest } from "@/server/shelf";
 import type { TestDef } from "@/server/types";
@@ -15,8 +16,8 @@ const Test = z.object({
 });
 const Body = z.object({
   test: z.union([Test, z.object({ preset: z.enum(["label", "lever"]), lever: Lever.optional(), customBadge: z.string().max(40).optional() })]),
-  models: z.array(z.string().min(3).max(100)).min(1).max(6),
-  perArm: z.number().int().min(5).max(150).default(60),
+  models: z.array(z.enum(ALLOWED_MODELS as [string, ...string[]])).min(1).max(ALLOWED_MODELS.length),
+  perArm: z.union([z.literal(50), z.literal(100)]).default(50),
 });
 
 export async function POST(req: NextRequest) {
@@ -30,10 +31,9 @@ export async function POST(req: NextRequest) {
   } else test = t;
   const bad = validateTest(test);
   if (bad) return NextResponse.json({ error: bad }, { status: 400 });
-  const ip = (req.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim();
   try {
-    const run = await createRun(test, [...new Set(models)], perArm, ip);
-    return NextResponse.json({ id: run.id });
+    const { run, ownerToken } = await createRun(test, [...new Set(models)], perArm, clientIp(req));
+    return NextResponse.json({ id: run.id, ownerToken });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: e.status ?? 500 });
   }

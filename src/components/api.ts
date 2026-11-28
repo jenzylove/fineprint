@@ -7,8 +7,16 @@ import type {
 
 export const FIXTURE = process.env.NEXT_PUBLIC_UI_FIXTURE === "1";
 
-async function dev() {
-  return import("./__dev__/fixture");
+// The literal env check lets the bundler drop the fixture chunk from production builds.
+function dev(): Promise<typeof import("./__dev__/fixture")> {
+  return process.env.NEXT_PUBLIC_UI_FIXTURE === "1"
+    ? import("./__dev__/fixture")
+    : Promise.reject(new Error("UI fixture is off"));
+}
+
+const tokenKey = (id: string) => `fp-owner-${id}`;
+export function ownerToken(id: string): string | null {
+  try { return localStorage.getItem(tokenKey(id)); } catch { return null; }
 }
 
 export class ApiError extends Error {
@@ -56,13 +64,18 @@ export async function getRun(id: string): Promise<RunDetail> {
 }
 
 export async function createRun(input: { test: TestDef | { preset: "label" | "lever" }; models: string[]; perArm?: number }): Promise<{ id: string }> {
-  if (FIXTURE) return { id: (await dev()).FIXTURE_RUN_ID };
-  return getJson<{ id: string }>("/api/runs", { method: "POST", body: JSON.stringify(input) });
+  const res = FIXTURE
+    ? { id: (await dev()).FIXTURE_RUN_ID, ownerToken: "fixture" }
+    : await getJson<{ id: string; ownerToken?: string }>("/api/runs", { method: "POST", body: JSON.stringify(input) });
+  if (res.ownerToken) { try { localStorage.setItem(tokenKey(res.id), res.ownerToken); } catch {} }
+  return { id: res.id };
 }
 
 export async function shipRun(id: string, model: string, decision: Arm): Promise<unknown> {
   if (FIXTURE) return { ok: true, fixture: true };
-  return getJson(`/api/runs/${encodeURIComponent(id)}/ship`, { method: "POST", body: JSON.stringify({ model, decision }) });
+  return getJson(`/api/runs/${encodeURIComponent(id)}/ship`, {
+    method: "POST", headers: { "x-owner-token": ownerToken(id) || "" }, body: JSON.stringify({ model, decision }),
+  });
 }
 
 export async function getShelf(preset: "label" | "lever", errandId?: string): Promise<ShelfPreview> {

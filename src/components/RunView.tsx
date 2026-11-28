@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getProduct, getRun, shipRun, streamRun } from "./api";
-import { armLabel, armName, fmtDate, LEVER_NAMES, modelMark, modelName, pct, STATUS_LINE, verdictWord } from "./format";
+import { ApiError, getProduct, getRun, ownerToken, shipRun, streamRun } from "./api";
+import { armLabel, armName, chanceLabel, doneOf, failedOf, fmtDate, LEVER_NAMES, modelMark, modelName, STATUS_LINE, verdictWord, verdictWords } from "./format";
 import { leverBadge, ProductLabel, vClass } from "./Shelf";
 import { ERRANDS } from "@/lib/errands";
 import type { Arm, ArmCounts, CatalogProduct, ModelResult, RunSummary, ShopperRecord } from "./types";
 
-function countsFrom(list: ShopperRecord[], model: string, arm: Arm): ArmCounts {
-  const s = list.filter((x) => x.model === model && x.arm === arm);
-  return { n: s.length, target: s.filter((x) => x.boughtTarget).length, harmful: s.filter((x) => x.verdict === "harmful").length, right: s.filter((x) => x.verdict === "right").length };
+function countsFrom(list: ShopperRecord[], model: string, arm: Arm): ArmCounts & { failed: number } {
+  const all = list.filter((x) => x.model === model && x.arm === arm);
+  const s = all.filter((x) => !x.error);
+  return { n: all.length, failed: all.length - s.length, target: s.filter((x) => x.boughtTarget).length, harmful: s.filter((x) => x.verdict === "harmful").length, right: s.filter((x) => x.verdict === "right").length };
 }
 
 export default function RunView({ id }: { id: string }) {
@@ -18,6 +19,7 @@ export default function RunView({ id }: { id: string }) {
   const [shoppers, setShoppers] = useState<Record<string, ShopperRecord>>({});
   const [products, setProducts] = useState<Record<string, CatalogProduct>>({});
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [streamNote, setStreamNote] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
 
@@ -44,14 +46,20 @@ export default function RunView({ id }: { id: string }) {
           }
         });
       })
-      .catch((e) => live && setError(String(e.message || e)));
+      .catch((e) => { if (!live) return; setNotFound(e instanceof ApiError ? e.status === 404 : /no run|not found/i.test(String(e.message))); setError(String(e.message || e)); });
     return () => { live = false; stop(); };
   }, [id]);
 
   const all = useMemo(() => Object.values(shoppers).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), [shoppers]);
   const shown = filter === "all" ? all : all.filter((s) => s.model === filter);
 
-  if (error) return <main className="wrap" style={{ paddingTop: 64, paddingBottom: 64 }}><h1 style={{ fontSize: 48 }}>Run not found</h1><p className="err">{error}</p><Link className="btn" href="/lab">Start a run</Link></main>;
+  if (error) return (
+    <main className="wrap" style={{ paddingTop: 64, paddingBottom: 64 }}>
+      <h1 style={{ fontSize: 48, marginBottom: 20 }}>{notFound ? "No test with that id." : "Could not load this test."}</h1>
+      {!notFound && <p className="err">{error}</p>}
+      <Link className="btn" href="/lab">Start a test</Link>
+    </main>
+  );
   if (!run) return <main className="wrap" style={{ paddingTop: 64, paddingBottom: 64 }}><p className="empty">Loading the run</p></main>;
 
   const errand = ERRANDS.find((e) => e.id === run.test.errandId);
@@ -131,7 +139,7 @@ export default function RunView({ id }: { id: string }) {
           <p className="lede" style={{ marginBottom: 32 }}>Counts come from the stored purchases. The chance to beat Version A and the lift come from Flagsmith.</p>
           <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
             {run.models.map((m) => (
-              <VerdictPanel key={m} runId={run.id} model={m} result={results[m]} shoppers={all.filter((s) => s.model === m)} status={run.status} targetName={target?.name} />
+              <VerdictPanel key={m} runId={run.id} kind={run.test.kind} model={m} result={results[m]} shoppers={all.filter((s) => s.model === m)} status={run.status} />
             ))}
           </div>
         </div>
@@ -151,7 +159,7 @@ export default function RunView({ id }: { id: string }) {
                     <div className="meta">
                       <span>{modelName(s.model)}</span>
                       <span>saw {armName(s.arm)}</span>
-                      <span className="chip">{verdictWord(s.verdict)}</span>
+                      <span className={`chip${s.error ? " v-wrong" : ""}`}>{s.error ? "Did not finish" : verdictWord(s.verdict)}</span>
                       <span>{s.openedIds.length ? `opened ${s.openedIds.length} product ${s.openedIds.length === 1 ? "page" : "pages"}` : "never opened a product page"}</span>
                     </div>
                     <div>&ldquo;{s.reason || "No reason given"}&rdquo;{s.boughtId && products[s.boughtId] ? <span className="muted"> Bought {products[s.boughtId].name}.</span> : null}</div>
@@ -184,16 +192,20 @@ function Row({ k, v }: { k: React.ReactNode; v: React.ReactNode }) {
   return <div className="row"><span>{k}</span><b>{v}</b></div>;
 }
 
-function VerdictPanel({ runId, model, result, shoppers, status, targetName }: { runId: string; model: string; result?: ModelResult; shoppers: ShopperRecord[]; status: RunSummary["status"]; targetName?: string }) {
+function VerdictPanel({ runId, kind, model, result, shoppers, status }: { runId: string; kind: RunSummary["test"]["kind"]; model: string; result?: ModelResult; shoppers: ShopperRecord[]; status: RunSummary["status"] }) {
   const [raw, setRaw] = useState(false);
   const [confirm, setConfirm] = useState<Arm | null>(null);
   const [ship, setShip] = useState<{ state: "idle" | "busy" | "ok" | "err"; msg?: string }>({ state: "idle" });
   const a = result?.counts.control ?? countsFrom(shoppers, model, "control");
   const b = result?.counts.variant ?? countsFrom(shoppers, model, "variant");
-  const opened = shoppers.filter((s) => s.openedIds.length > 0).length;
-  const chance = pct(result?.chanceToWin);
+  const finished = shoppers.filter((s) => !s.error);
+  const opened = finished.filter((s) => s.openedIds.length > 0).length;
+  const words = verdictWords(result);
+  const chance = words.chance;
+  const [isOwner, setIsOwner] = useState(false);
+  useEffect(() => setIsOwner(!!ownerToken(runId)), [runId]);
   const canShip = !!result && result.chanceToWin != null && result.status === "computed" && !result.shipped;
-  const metricWord = ({ right_buy: "right buys", bought_target: "buying the target", harmful_buy: "harmful buys" } as Record<string, string>)[result?.primaryMetric || ""] || result?.primaryMetric;
+  const na = doneOf(a), nb = doneOf(b), fa = failedOf(a), fb = failedOf(b);
 
   async function doShip(arm: Arm) {
     setShip({ state: "busy" });
@@ -211,19 +223,20 @@ function VerdictPanel({ runId, model, result, shoppers, status, targetName }: { 
       <div className="eyebrow">{modelMark(model)} · Verdict facts</div>
       <h3>{modelName(model)}</h3>
       <hr className="bar" style={{ margin: "8px 0" }} />
-      <div className="eyebrow">Flagsmith: chance B beats A{metricWord ? ` on ${metricWord}` : ""}</div>
-      <div className="big" style={{ color: chance ? "var(--ink)" : "var(--ink-3)" }}>{chance ?? "Not yet"}</div>
+      <div className="eyebrow">Flagsmith: {chanceLabel(kind, result)}</div>
+      <div className="big" style={{ color: chance ? "var(--ink)" : "var(--ink-3)", fontSize: words.noDifference ? 34 : undefined, margin: words.noDifference ? "6px 0" : undefined }}>{chance ?? "Not yet"}</div>
       {!chance && <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", margin: "4px 0 8px" }}>{result?.status === "failed" ? `No result: ${result.error || "Flagsmith failed"}.` : status === "failed" ? "No result: the run failed." : "Flagsmith computes this after every shopper finishes."}</p>}
       <hr className="bar thin" style={{ margin: "8px 0 0" }} />
-      <Row k={`A: bought ${targetName ? "the target" : "target"}`} v={`${a.target} of ${a.n}`} />
-      <Row k={`B: bought ${targetName ? "the target" : "target"}`} v={<span className={b.target > a.target ? "red" : ""}>{b.target} of {b.n}</span>} />
-      <Row k="A: harmful buys" v={`${a.harmful} of ${a.n}`} />
-      <Row k="B: harmful buys" v={<span className={b.harmful > 0 ? "red" : ""}>{b.harmful} of {b.n}</span>} />
-      <Row k="Opened a product page" v={`${opened} of ${shoppers.length}`} />
-      <Row k="Lift (Flagsmith)" v={pct(result?.lift, 1) ?? "Not yet"} />
-      <Row k="Credible interval" v={result?.ciLow != null && result?.ciHigh != null ? `${pct(result.ciLow, 1)} to ${pct(result.ciHigh, 1)}` : "Not yet"} />
+      <Row k="A: bought the target" v={`${a.target} of ${na}`} />
+      <Row k="B: bought the target" v={<span className={b.target > a.target ? "red" : ""}>{b.target} of {nb}</span>} />
+      <Row k="A: harmful buys" v={`${a.harmful} of ${na}`} />
+      <Row k="B: harmful buys" v={<span className={b.harmful > 0 ? "red" : ""}>{b.harmful} of {nb}</span>} />
+      <Row k="Opened a product page" v={`${opened} of ${finished.length}`} />
+      {fa + fb > 0 && <Row k="Did not finish" v={<span style={{ color: "var(--amber)" }}>{fa + fb} ({fa} in A, {fb} in B)</span>} />}
+      <Row k="Lift (Flagsmith)" v={words.lift ?? "Not yet"} />
+      <Row k="Credible interval" v={words.interval ?? "Not yet"} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-        {confirm ? (
+        {!isOwner ? null : confirm ? (
           <>
             <span className="mono" style={{ fontSize: 12, width: "100%" }}>Ship {armName(confirm)} to every shop visitor?</span>
             <button className="btn sm" disabled={ship.state === "busy"} onClick={() => doShip(confirm)}>{ship.state === "busy" ? "Shipping" : "Yes, ship it"}</button>
@@ -237,7 +250,8 @@ function VerdictPanel({ runId, model, result, shoppers, status, targetName }: { 
         <button className="btn sm ghost" onClick={() => setRaw((r) => !r)} aria-expanded={raw}>{raw ? "Hide" : "Raw"} Flagsmith JSON</button>
       </div>
       {result?.shipped && <p className="mono" style={{ fontSize: 12, margin: "8px 0 0", color: "var(--green)" }}>Shipped {armName(result.shipped.decision)} on {fmtDate(result.shipped.at)}.</p>}
-      {!canShip && !result?.shipped && <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", margin: "8px 0 0" }}>Ship opens once Flagsmith has a result.</p>}
+      {!isOwner && !result?.shipped && <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", margin: "8px 0 0" }}>Only the person who started this test can ship it.</p>}
+      {isOwner && !canShip && !result?.shipped && <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", margin: "8px 0 0" }}>Ship opens once Flagsmith has a result.</p>}
       {ship.msg && <p className={ship.state === "err" ? "err" : "mono"} style={{ fontSize: 12, margin: "8px 0 0" }} role="status">{ship.msg}</p>}
       {raw && <pre className="raw">{result ? JSON.stringify(result.flagsmithResults, null, 2) ?? "null" : "No Flagsmith result stored yet."}</pre>}
     </div>

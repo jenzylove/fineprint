@@ -6,6 +6,7 @@ import * as fs from "./flagsmith-admin";
 import { sdk } from "./flagsmith-sdk";
 import { createStorefront, type Storefront } from "./storefront";
 import { checkModel, pool, runShopper } from "./runner";
+import { hashToken, newOwnerToken, plainError, tokenMatches } from "./guard";
 import type { Arm, ArmCounts, MetricResult, ModelResult, RunSummary, ShopperRecord, TestDef } from "./types";
 
 const FLOOR = 50; // Flagsmith's minimum identities per arm before it computes inference
@@ -42,30 +43,35 @@ export function boot(): Promise<void> {
   })().catch((e) => { g.__fpBooted = undefined; throw e; }));
 }
 
-export async function createRun(test: TestDef, models: string[], perArm: number, ip: string): Promise<RunSummary> {
+export async function createRun(test: TestDef, models: string[], perArm: number, ip: string): Promise<{ run: RunSummary; ownerToken: string }> {
   await boot();
   const active = await db.q(`SELECT 1 FROM runs WHERE ip = $1 AND status IN ('queued','running','refreshing') LIMIT 1`, [ip]);
   if (active.length) throw Object.assign(new Error("you already have a test running; wait for it to finish"), { status: 429 });
   const budget = Number(process.env.RUN_BUDGET_SHOPPERS || 600);
   if (models.length * perArm * 2 > budget) throw Object.assign(new Error(`too many shoppers: limit is ${budget} per test`), { status: 400 });
+  const cap = Number(process.env.DAILY_SHOPPER_CAP || 1500);
+  if ((await db.shoppersToday()) + models.length * perArm * 2 > cap)
+    throw Object.assign(new Error("Today's shopper budget is used up. Please come back tomorrow, or look at the finished tests."), { status: 429 });
   const run: RunSummary = { id: randomUUID().slice(0, 8), createdAt: new Date().toISOString(), status: "queued", source: "lab", test, models, perArm };
-  await db.saveRun(run, ip);
+  const ownerToken = newOwnerToken();
+  await db.saveRun(run, ip, hashToken(ownerToken));
   enqueue(run.id);
-  return run;
+  return { run, ownerToken };
 }
 
 async function setStatus(run: RunSummary, status: RunSummary["status"], error?: string) {
   run.status = status;
-  if (error) run.error = error;
+  if (error) { run.errorRaw = error; run.error = plainError(error); }
   await db.saveRun(run);
   emit(run.id, "status", run);
 }
 
-function counts(shoppers: ShopperRecord[]): { control: ArmCounts; variant: ArmCounts } {
-  const c = () => ({ n: 0, target: 0, harmful: 0, right: 0 });
+export function counts(shoppers: ShopperRecord[]): { control: ArmCounts; variant: ArmCounts } {
+  const c = () => ({ n: 0, target: 0, harmful: 0, right: 0, failed: 0 });
   const out = { control: c(), variant: c() };
   for (const s of shoppers) {
     const a = out[s.arm];
+    if (s.error) { a.failed++; continue; }
     a.n++;
     if (s.boughtTarget) a.target++;
     if (s.verdict === "harmful") a.harmful++;
@@ -87,7 +93,7 @@ async function processRun(id: string) {
         counts: counts([]), primaryMetric: primaryMetric(run.test), chanceToWin: null, lift: null, ciLow: null, ciHigh: null, metrics: [],
       };
       const err = await checkModel(model);
-      if (err) { results.push({ ...base, status: "failed", error: err }); continue; }
+      if (err) { results.push({ ...base, status: "failed", error: plainError(err), errorRaw: err }); continue; }
       const { featureId, optionId } = await fs.createTestFeature(flagName);
       const label = run.test.kind === "label";
       base.experimentId = await fs.createExperiment({
@@ -134,7 +140,7 @@ async function processRun(id: string) {
     for (const r of live) {
       r.counts = counts(done[r.model]);
       const errors = done[r.model].filter((s) => s.error);
-      if ((failedStreak[r.model] ?? 0) >= 8) { r.status = "failed"; r.error = `model kept failing: ${errors.at(-1)?.error ?? "unknown"}`; }
+      if ((failedStreak[r.model] ?? 0) >= 8) { r.status = "failed"; r.errorRaw = errors.at(-1)?.errorRaw ?? errors.at(-1)?.error; r.error = `this model kept failing (${errors.at(-1)?.error ?? "unknown"})`; }
       await db.saveModelResult(run.id, r);
     }
     await setStatus(run, "refreshing");
@@ -193,10 +199,11 @@ async function refreshRun(run: RunSummary) {
     try {
       const ok = await pullResults(r);
       r.status = ok ? "computed" : "refreshing";
-      if (!ok) r.error = "Flagsmith refresh cooldown; try again in a few minutes";
+      if (!ok) r.error = plainError("cooldown");
     } catch (e) {
       r.status = "failed";
-      r.error = e instanceof Error ? e.message : String(e);
+      r.errorRaw = e instanceof Error ? e.message : String(e);
+      r.error = plainError(r.errorRaw);
     }
     await db.saveModelResult(run.id, r);
     emit(run.id, "result", r);
@@ -213,7 +220,9 @@ export async function getRunDetail(id: string) {
 }
 
 /** Ships a version through Flagsmith: completes the experiment with that rollout decision. */
-export async function ship(runId: string, model: string, decision: Arm) {
+export async function ship(runId: string, model: string, decision: Arm, token: string | null) {
+  if (!tokenMatches(token, await db.ownerHash(runId)))
+    throw Object.assign(new Error("only the person who started this test can ship it"), { status: 403 });
   const r = (await db.listModelResults(runId)).find((x) => x.model === model);
   if (!r || !r.experimentId) throw Object.assign(new Error("no experiment for that model in this run"), { status: 404 });
   if (r.shipped) throw Object.assign(new Error(`already shipped ${r.shipped.decision}`), { status: 409 });

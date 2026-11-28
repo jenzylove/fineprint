@@ -1,5 +1,4 @@
 // Live shop on the standing fp_live_label experiment: humans (cookie) and outside agents (MCP session).
-import { randomUUID } from "node:crypto";
 import { getErrand } from "../lib/errands";
 import { saveShopper } from "./db";
 import { sdk } from "./flagsmith-sdk";
@@ -12,7 +11,6 @@ const test = presetTest("label");
 const feature = () => process.env.FLAGSMITH_LIVE_FEATURE || "fp_live_label";
 
 export const liveVisitor = (identity: string, model: string): Visitor => ({ identity, model, featureName: feature(), test });
-export const newHumanId = () => `human-${randomUUID()}`;
 export const liveErrand = () => {
   const e = getErrand(test.errandId);
   return { id: e.id, ask: e.ask, rule: e.rule };

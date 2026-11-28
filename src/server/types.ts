@@ -24,6 +24,8 @@ export interface RunSummary {
   source: "lab" | "seed" | "outside";
   test: TestDef; models: string[]; perArm: number;
   error?: string;
+  /** raw error text for the proof page */
+  errorRaw?: string;
 }
 export interface ShopperRecord {
   runId: string; identity: string; model: string; arm: Arm;
@@ -31,6 +33,7 @@ export interface ShopperRecord {
   openedIds: string[]; reason: string; turns: number; ms: number; createdAt: string;
   /** set when the shopper could not finish (API error); it still counts as exposed in Flagsmith. */
   error?: string;
+  errorRaw?: string;
 }
 export interface MetricResult {
   name: string; metricId: number;
@@ -41,6 +44,7 @@ export interface ModelResult {
   model: string; flagName: string; experimentId: number;
   status: "running" | "refreshing" | "computed" | "failed" | "shipped";
   error?: string;
+  errorRaw?: string;
   flagsmithResults: unknown;
   counts: { control: ArmCounts; variant: ArmCounts };
   /** primary metric: right_buy for the label test, bought_target for the lever test */
@@ -49,4 +53,5 @@ export interface ModelResult {
   metrics: MetricResult[];
   shipped?: { decision: Arm; at: string };
 }
-export interface ArmCounts { n: number; target: number; harmful: number; right: number }
+/** n counts shoppers that finished; failed counts shoppers that errored (Flagsmith still saw their exposure). */
+export interface ArmCounts { n: number; target: number; harmful: number; right: number; failed?: number }

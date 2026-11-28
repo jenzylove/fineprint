@@ -1,5 +1,6 @@
 // The shop every shopper uses. Flagsmith decides which version (arm) a visitor sees.
 import { scoreFor } from "../lib/errands";
+import { TtlMap } from "./guard";
 import { getProduct, shelfFor } from "./shelf";
 import type { Arm, ShelfItem, TestDef, Verdict } from "./types";
 
@@ -13,7 +14,7 @@ export interface Purchase { id: string; verdict: Verdict; boughtTarget: boolean;
 interface State { arm: Arm; bought: Purchase | null; opened: string[] }
 
 export function createStorefront(flags: FlagClient) {
-  const visitors = new Map<string, State>();
+  const visitors = new TtlMap<State>(5000, 60 * 60 * 1000);
 
   async function state(v: Visitor): Promise<State> {
     let s = visitors.get(v.identity);

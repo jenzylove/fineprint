@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getRun, listRuns } from "./api";
-import { fmtDate, modelName, pct, STATUS_LINE } from "./format";
+import { chanceLabel, doneOf, failedOf, fmtDate, modelName, STATUS_LINE, verdictWords } from "./format";
 import type { RunDetail, RunSummary } from "./types";
 
 export default function ProofView() {
@@ -45,11 +45,13 @@ export default function ProofView() {
                   <div style={{ display: "grid", gap: 0 }}>
                     {r.models.map((m) => {
                       const res = d?.results.find((x) => x.model === m);
+                      const w = verdictWords(res);
+                      const fl = res ? failedOf(res.counts.control) + failedOf(res.counts.variant) : 0;
                       return (
                         <div key={m} className="mono" style={{ fontSize: 12, display: "grid", gridTemplateColumns: "minmax(140px, 1.2fr) 1fr 1fr", gap: 8, padding: "5px 0", borderTop: "1px solid var(--rule)" }}>
                           <span>{modelName(m)}</span>
-                          <span>{res ? `B bought target ${res.counts.variant.target}/${res.counts.variant.n}, A ${res.counts.control.target}/${res.counts.control.n}` : d ? "No result" : "Loading"}</span>
-                          <span>{res && res.chanceToWin != null ? `Flagsmith: ${pct(res.chanceToWin)} chance B beats A` : "Flagsmith: not computed"}</span>
+                          <span>{res ? `B bought target ${res.counts.variant.target}/${doneOf(res.counts.variant)}, A ${res.counts.control.target}/${doneOf(res.counts.control)}${fl ? `, ${fl} did not finish` : ""}` : d ? "No result" : "Loading"}</span>
+                          <span>{w.chance ? `${chanceLabel(r.test.kind, res)}: ${w.chance}` : "Flagsmith: not computed yet"}</span>
                         </div>
                       );
                     })}

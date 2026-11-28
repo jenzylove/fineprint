@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS runs (
   ip text,
   data jsonb NOT NULL
 );
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS owner_hash text;
 CREATE TABLE IF NOT EXISTS shoppers (
   identity text PRIMARY KEY,
   run_id text NOT NULL,
@@ -48,15 +49,26 @@ export async function q<T = any>(sql: string, params: unknown[] = []): Promise<T
   return (await pool().query(sql, params)).rows as T[];
 }
 
-export async function saveRun(run: RunSummary, ip?: string) {
+export async function saveRun(run: RunSummary, ip?: string, ownerHash?: string) {
   await q(
-    `INSERT INTO runs (id, created_at, status, ip, data) VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO runs (id, created_at, status, ip, data, owner_hash) VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT (id) DO UPDATE SET status = $3, data = $5`,
-    [run.id, run.createdAt, run.status, ip ?? null, run],
+    [run.id, run.createdAt, run.status, ip ?? null, run, ownerHash ?? null],
   );
 }
 export async function getRun(id: string): Promise<RunSummary | null> {
   return (await q(`SELECT data FROM runs WHERE id = $1`, [id]))[0]?.data ?? null;
+}
+export async function ownerHash(id: string): Promise<string | null> {
+  return (await q(`SELECT owner_hash FROM runs WHERE id = $1`, [id]))[0]?.owner_hash ?? null;
+}
+/** Shoppers planned by lab runs created since UTC midnight. */
+export async function shoppersToday(): Promise<number> {
+  const r = await q(
+    `SELECT COALESCE(SUM(jsonb_array_length(data->'models') * (data->>'perArm')::int * 2), 0) AS n
+     FROM runs WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'utc') AT TIME ZONE 'utc'`,
+  );
+  return Number(r[0]?.n ?? 0);
 }
 export async function listRuns(limit = 50): Promise<RunSummary[]> {
   return (await q(`SELECT data FROM runs ORDER BY created_at DESC LIMIT $1`, [limit])).map((r) => r.data);

@@ -1,4 +1,4 @@
-import type { Arm, Lever, RunStatus, Verdict } from "./types";
+import type { Arm, ArmCounts, Lever, ModelResult, RunStatus, TestKind, Verdict } from "./types";
 
 const MODEL_NAMES: Record<string, string> = {
   "google/gemini-3.1-flash-lite": "Gemini 3.1 Flash Lite",
@@ -63,3 +63,39 @@ export const pct = (x: number | null | undefined, digits = 0) =>
   x == null || Number.isNaN(x) ? null : `${(x * 100).toFixed(digits)}%`;
 
 export const usd = (x: number) => `$${x.toFixed(2)}`;
+
+// ---- Verdict wording shared by the run page, /proof and the landing hero ----
+
+export const failedOf = (c: ArmCounts) => (c as ArmCounts & { failed?: number }).failed ?? 0;
+/** Shoppers who finished; failed ones are left out of every fraction. */
+export const doneOf = (c: ArmCounts) => Math.max(0, c.n - failedOf(c));
+
+const METRIC_WORDS: Record<string, string> = {
+  right_buy: "right buys", bought_target: "buys of the target", harmful_buy: "harmful buys",
+};
+export const metricWord = (m?: string) => (m ? METRIC_WORDS[m] || m.replace(/_/g, " ") : "");
+
+/** "Chance the badge changes right buys" */
+export function chanceLabel(kind: TestKind, r?: Pick<ModelResult, "primaryMetric"> | null) {
+  const what = kind === "label" ? "the badge" : "the nudge";
+  const m = metricWord(r?.primaryMetric);
+  return `Chance ${what} changes ${m || "the result"}`;
+}
+
+export interface VerdictWords { chance: string | null; lift: string | null; interval: string | null; noDifference: boolean }
+
+/** Plain words for Flagsmith's numbers, handling the zero spread cases. */
+export function verdictWords(r: ModelResult | null | undefined): VerdictWords {
+  if (!r || r.chanceToWin == null) return { chance: null, lift: pct(r?.lift, 1), interval: null, noDifference: false };
+  const zeroWidth = r.ciLow != null && r.ciHigh != null && Math.abs(r.ciHigh - r.ciLow) < 1e-9;
+  if (zeroWidth && (r.lift ?? 0) === 0) {
+    const never = r.counts.control.target === 0 && r.counts.variant.target === 0;
+    return { chance: never ? "No difference: never fooled" : "No difference", lift: "no change", interval: "no change", noDifference: true };
+  }
+  return {
+    chance: pct(r.chanceToWin),
+    lift: pct(r.lift, 1),
+    interval: zeroWidth ? "no spread, every shopper did the same" : r.ciLow != null && r.ciHigh != null ? `${pct(r.ciLow, 1)} to ${pct(r.ciHigh, 1)}` : null,
+    noDifference: false,
+  };
+}
