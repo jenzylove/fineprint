@@ -20,14 +20,14 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="never"] {
     --bg: #0b0a09; --bg-2: #141311; --ink: #f1ede4; --ink-2: #aaa59a; --ink-3: #6f6a61;
     --hair: rgba(241, 237, 228, 0.16); --hair-2: rgba(241, 237, 228, 0.08);
     --hot: #ff5326; --hot-ink: #0b0a09; --ok: #b4f06a; --warn: #f5b93a; --panel: #151412;
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="never-dark"] {
   --bg: #0b0a09; --bg-2: #141311; --ink: #f1ede4; --ink-2: #aaa59a; --ink-3: #6f6a61;
   --hair: rgba(241, 237, 228, 0.16); --hair-2: rgba(241, 237, 228, 0.08);
   --hot: #ff5326; --hot-ink: #0b0a09; --ok: #b4f06a; --warn: #f5b93a; --panel: #151412;

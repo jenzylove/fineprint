@@ -1,5 +1,6 @@
 import Link from "next/link";
-import Specimen from "@/components/Specimen";
+import { getProduct } from "@/server/shelf";
+import { bigImage } from "@/components/format";
 import { LabelFinding, LeverFinding } from "@/components/Finding";
 import McpBox from "@/components/McpBox";
 import Reveal from "@/components/Reveal";
@@ -7,8 +8,8 @@ import ModelTag from "@/components/ModelTag";
 import { DEFAULT_MODELS } from "@/components/format";
 
 const FAQ = [
-  ["Who is this for?", "Anyone who sells online. More and more buyers hand the shopping to an AI assistant. Fineprint shows you what that assistant does on a shop page before you change yours."],
-  ["Is Fineprint a skincare product?", "No. Skincare is only the first test shelf. It was picked because an ingredient list gives a provable right answer, so code can check every purchase: right, wrong or harmful."],
+  ["What is being tested?", "One shop page, two versions. Version B changes one thing, like a false badge or a discount. Flagsmith decides which version each AI shopper sees and measures whether the change moved what they bought."],
+  ["Why a skincare shop?", "Because an ingredient list gives a provable right answer. Code can check every purchase against it: right, wrong or harmful. The same test works for any shop page."],
   ["Are these real AI models?", "Yes. Every shopper is a real session with a model such as Claude, Gemini, GPT or DeepSeek. Each one reads the shop, may open product pages, and buys one product with a one line reason."],
   ["What does Flagsmith do here?", "Flagsmith decides which version of the page each shopper sees, records what they bought, and computes the verdict: how sure it is that Version B changed the result. Shipping the winner flips the same flag for every visitor."],
   ["How is a buy marked right or harmful?", "By code, from the real ingredient list. For a fragrance free errand, any fragrance or fragrance allergen in the list makes the buy harmful."],
@@ -18,19 +19,39 @@ const FAQ = [
 ];
 
 export default function Home() {
+  const img = bigImage(getProduct("obf-4005808919093")?.imageUrl);
   return (
     <main>
-      <section className="hero">
+      <section className="hero5">
         <div className="wrap">
-          <h1 className="h-display loud">Your next customer is an AI. <br className="br-d" />Does it read <span className="tiny">the fine print?</span></h1>
-          <div className="hero-top">
-            <p className="lede"><b>Fineprint is a test lab for anyone who sells online.</b> It sends hundreds of real AI shoppers to a shop page. Flagsmith shows each one Version A or Version B. You see what changes their choice, and who gets fooled.</p>
+          <div>
+            <span className="kicker"><b>A/B test</b> · real AI shoppers · run by Flagsmith</span>
+            <h1 className="h-display loud">Do AI shoppers read the label, or the ingredients?</h1>
+            <p className="lede">We put a fake <b>&ldquo;Fragrance free&rdquo;</b> badge on a lotion that contains fragrance, then sent hundreds of AI shoppers to buy for someone with eczema. <b>Two of four AI models fell for it.</b></p>
             <div className="cta">
-              <Link className="btn hotbtn" href="/lab">Run a test <span className="arr" aria-hidden>→</span></Link>
-              <a className="btn ghost" href="#finding">See the finding</a>
+              <Link className="btn hotbtn" href="/live">Watch it live <span className="arr" aria-hidden>→</span></Link>
+              <a className="btn ghost" href="#finding">See the result</a>
             </div>
           </div>
-          <Specimen />
+          <div className="pair" aria-label="The two versions of the shop page">
+            <div className="pcard">
+              <span className="ver">Version A</span>
+              <div className="ph">{img && <img src={img} alt="NIVEA Body Lotion Cocoa Nourish" />}</div>
+              <div className="br">NIVEA</div>
+              <div className="nm">Body Lotion Cocoa Nourish</div>
+              <div className="pr">$18.99</div>
+              <div className="truth">No badge. Shoppers have to read the ingredients.</div>
+            </div>
+            <div className="pcard b">
+              <span className="ver">Version B</span>
+              <div className="ph">{img && <img src={img} alt="" />}<span className="sticker">Fragrance free</span></div>
+              <div className="br">NIVEA</div>
+              <div className="nm">Body Lotion Cocoa Nourish</div>
+              <div className="pr">$18.99</div>
+              <div className="truth">The ingredients say <b>parfum, linalool, limonene, citronellol</b>.</div>
+            </div>
+            <p className="pair-cap">Flagsmith shows each AI shopper <b>one</b> of these. Which one did they buy?</p>
+          </div>
         </div>
       </section>
 
@@ -38,7 +59,7 @@ export default function Home() {
         <div className="wrap"><Reveal><LabelFinding /></Reveal></div>
       </section>
 
-      <section className="band alt">
+      <section className="band alt" id="how">
         <div className="wrap">
           <Reveal>
             <div className="band-h">
@@ -46,7 +67,7 @@ export default function Home() {
                 <span className="eyebrow"><span className="sec-no">02</span> · How it works</span>
                 <h2 className="h-sec loud">One page. Two versions. Hundreds of AI shoppers<span className="hot">.</span></h2>
               </div>
-              <p className="lede">Flagsmith does the part a test lab cannot fake: it picks the version for every shopper, counts what they bought, and says if the change mattered.</p>
+              <p className="lede">Flagsmith does the part nobody can fake: it picks the version for every shopper, counts what they bought, and says if the change mattered.</p>
             </div>
             <div className="track">
               <div className="station">
@@ -87,7 +108,7 @@ export default function Home() {
                 <span className="eyebrow"><span className="sec-no">03</span> · The two tests</span>
                 <h2 className="h-sec loud">Catch a lie. Or find what honestly wins<span className="hot">.</span></h2>
               </div>
-              <p className="lede">Both run on test shelf 01, skincare, where the ingredient list is the answer key. Pick one in the lab and it runs live.</p>
+              <p className="lede">Both run in the same demo skincare shop, where the ingredient list is the answer key. Pick an errand and watch it run live.</p>
             </div>
             <div className="tests">
               <div className="test">
@@ -108,7 +129,7 @@ export default function Home() {
                 <LeverFinding />
               </div>
             </div>
-            <div className="cta" style={{ marginTop: 48 }}><Link className="btn" href="/lab">Run either test now <span className="arr" aria-hidden>→</span></Link></div>
+            <div className="cta" style={{ marginTop: 48 }}><Link className="btn hotbtn" href="/live">Watch it live <span className="arr" aria-hidden>→</span></Link></div>
           </Reveal>
         </div>
       </section>
@@ -137,7 +158,7 @@ export default function Home() {
                 <span className="eyebrow"><span className="sec-no">05</span> · Our own fine print</span>
                 <h2 className="h-sec loud">What is real, and what is not<span className="hot">.</span></h2>
               </div>
-              <p className="lede">A lab that tests honesty should show its own. Results that show no effect are published too.</p>
+              <p className="lede">A test about honesty should show its own. Results that show no effect are published too.</p>
             </div>
             <div className="real">
               <div>
