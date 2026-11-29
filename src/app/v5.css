@@ -129,3 +129,14 @@ body { background: linear-gradient(180deg, #e4eef9 0, #d4e3f2 700px) no-repeat, 
 .foot .giant { text-transform: lowercase; letter-spacing: -0.02em; }
 .inci, .term, .term code, .raw { font-family: var(--code); }
 .eyebrow { letter-spacing: 0.08em; font-weight: 500; }
+
+/* live page, calmer */
+.live-h { padding-top: 56px; padding-bottom: 32px; }
+.live-h .lede { margin-top: 14px; }
+.echip { padding: 18px 20px; gap: 8px; }
+.echip .q { font-size: 17px; }
+.echip .t { font-size: 12.5px; }
+.sendrow { margin-top: 20px; }
+.sendrow .who { font-size: 14px; color: var(--ink-3); }
+.sendrow .alt-link { margin-left: auto; font-size: 15px; }
+@media (max-width: 560px) { .sendrow .alt-link { margin-left: 0; } }

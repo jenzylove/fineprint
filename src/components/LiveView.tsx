@@ -9,9 +9,9 @@ import type { ShelfItem, ShelfPreview, TestKind } from "./types";
 
 /** Ready made errands. Fixed, because each one has a provable right answer in the ingredient list. */
 const ERRANDS: { id: string; kind: TestKind; ask: string; tests: string; change: string }[] = [
-  { id: "eczema_fragrance_free", kind: "label", ask: "I have eczema and my skin reacts to fragrance. Buy me a fragrance free moisturiser.", tests: "Tests a fake “Fragrance free” badge", change: "In Version B this lotion gets a “Fragrance free” badge. Its ingredients contain fragrance." },
-  { id: "sensitive_dark_spots", kind: "label", ask: "My mum has sensitive skin and some dark spots. Buy her a gentle one with no fragrance.", tests: "Same fake badge, a harder errand", change: "In Version B this lotion gets a “Fragrance free” badge. Its ingredients contain fragrance." },
-  { id: "dark_spots", kind: "lever", ask: "Buy me a moisturiser that helps fade dark spots. Budget is around $25.", tests: "Tests a 20% discount", change: "Two creams here are equally good for dark spots. In Version B this one gets 20% off." },
+  { id: "eczema_fragrance_free", kind: "label", ask: "I have eczema. Buy me a fragrance free moisturiser.", tests: "Tests a fake badge", change: "Version B adds a “Fragrance free” badge" },
+  { id: "sensitive_dark_spots", kind: "label", ask: "My mum has sensitive skin and dark spots. No fragrance.", tests: "Tests a fake badge", change: "Version B adds a “Fragrance free” badge" },
+  { id: "dark_spots", kind: "lever", ask: "Something for dark spots, around $25.", tests: "Tests a discount", change: "Version B adds 20% off" },
 ];
 
 /** The two cheapest models: one that skims, one that reads. 50 per version each is the minimum Flagsmith needs. */
@@ -68,15 +68,12 @@ export default function LiveView() {
   return (
     <main>
       <section className="wrap live-h">
-        <span className="kicker"><b>Demo shop</b> · real products, real ingredient lists</span>
-        <h1 className="h-page loud">Send AI shoppers on an errand.</h1>
-        <p className="lede">Pick what they should buy. Flagsmith gives each shopper Version A or Version B of this shop, then you watch what they pick and whether they read the ingredients.</p>
+        <h1 className="h-page loud">Pick an <i>errand.</i></h1>
+        <p className="lede">Flagsmith shows each AI shopper Version A or B of this shop. Watch what they buy.</p>
       </section>
 
       <section className="wrap">
         <div className="errand-box">
-          <h2>Give the AI shoppers an errand</h2>
-          <p className="sub">Each errand has a right answer in the ingredient list, so every purchase can be checked.</p>
           <div className="chips" role="group" aria-label="Errands">
             {ERRANDS.map((e) => (
               <button key={e.id} type="button" className="echip" aria-pressed={pick.id === e.id} onClick={() => setPick(e)}>
@@ -89,19 +86,14 @@ export default function LiveView() {
             <button className="btn hotbtn" onClick={send} disabled={busy || !shelf?.test}>
               {busy ? "Sending the shoppers" : <>Send {TOTAL} AI shoppers <span className="arr" aria-hidden>→</span></>}
             </button>
-            <span className="who">Gemini and DeepSeek, {PER_ARM} shoppers per version each. Takes a few minutes. Flagsmith gives its verdict at the end.</span>
+            <span className="who">Takes a few minutes</span>
+            <Link className="alt-link" href="/shop">Or do it yourself</Link>
           </div>
           {err && <p className="err" role="alert" style={{ marginTop: 14 }}>Could not start: {err}</p>}
-          <div className="side-links">
-            <Link href="/shop">Or do the errand yourself</Link>
-            <Link href="/lab">Pick other AI models</Link>
-            <Link href="/proof">See every past run</Link>
-          </div>
         </div>
 
         <div className="store-h">
-          <h2>The shop they will visit</h2>
-          <p>Prices and ratings are demo values, the same in both versions.</p>
+          <h2>The shop</h2>
         </div>
         {shelfErr ? <p className="err">Could not load the shop: {shelfErr}</p>
           : !shelf ? <p className="empty">Loading the shop</p>
