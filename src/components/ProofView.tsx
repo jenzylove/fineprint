@@ -41,9 +41,9 @@ export default function ProofView() {
                       <span className="eyebrow">{fmtDate(r.createdAt)}</span>
                       <h3 className="loud"><Link href={`/runs/${r.id}`}>{r.test.kind === "label" ? "Badge or truth" : "What wins an AI buyer"}</Link></h3>
                       <p className="fine">
-                        Run {r.id} · {r.source === "seed" ? "seed" : r.source === "outside" ? "outside visitors" : "live"}<br />
+                        {r.source === "seed" ? "Seed run" : r.source === "outside" ? "Outside visitors" : "Live run"}<br />
                         <span className={r.status === "failed" ? "hot" : ""}>{STATUS_LINE[r.status]}</span><br />
-                        <Link href={`/runs/${r.id}`}>Open</Link> · <a href={`/api/runs/${r.id}`}>Raw JSON</a>
+                        <Link href={`/runs/${r.id}`}>Open</Link> · <a href={`/api/runs/${r.id}`}>Flagsmith data</a>
                       </p>
                     </div>
                     <div>

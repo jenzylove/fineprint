@@ -89,7 +89,7 @@ export function LeverFinding() {
   const rows = modelRows(d);
   return (
     <>
-      <p className="fine" style={{ marginTop: 22 }}>Latest real run {d.run.id}: {armName("variant")} adds {LEVER_NAMES[d.run.test.lever].toLowerCase()} to {target ? `${target.brand} ${target.name}` : "one product"}. How often each AI bought it:</p>
+      <p className="fine" style={{ marginTop: 22 }}>Latest real run: {armName("variant")} adds {LEVER_NAMES[d.run.test.lever].toLowerCase()} to {target ? `${target.brand} ${target.name}` : "one product"}. How often each AI bought it:</p>
       <div className="ab">
         {rows.map((r) => {
           const res = d.results.find((x) => x.model === r.m);

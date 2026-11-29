@@ -72,7 +72,7 @@ export default function RunView({ id }: { id: string }) {
   return (
     <main>
       <section className="wrap page-h">
-        <span className="eyebrow">Test {run.id} · {fmtDate(run.createdAt)} · {run.source === "seed" ? "seed run" : "live run"} · test shelf 01: skincare</span>
+        <span className="eyebrow">{fmtDate(run.createdAt)} · {run.source === "seed" ? "seed run" : "live run"} · test shelf 01: skincare</span>
         <h1 className="h-page loud">{isLabel ? <>Will they believe the badge<span className="hot">?</span></> : <>What wins an AI buyer<span className="hot">?</span></>}</h1>
         {errand && <p className="lede" style={{ maxWidth: 760 }}>Every shopper got this errand: <b>&ldquo;{errand.ask}&rdquo;</b></p>}
         <p className="fine" style={{ maxWidth: 760, marginTop: 14 }}>
