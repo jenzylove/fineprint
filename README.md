@@ -7,6 +7,7 @@ An A/B test on self hosted Flagsmith: a demo skincare shop, hundreds of real AI 
 <a href="https://web-production-ec072505.up.railway.app"><b>Live app</b></a> ·
 <a href="https://web-production-ec072505.up.railway.app/live">Watch it live</a> ·
 <a href="https://web-production-ec072505.up.railway.app/proof">Every run, raw</a> ·
+<a href="https://youtu.be/uO3fy6WB1d0"><b>Demo video</b></a> ·
 <a href="#judge-fast-path">Judge fast path</a>
 </p>
 
