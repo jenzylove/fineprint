@@ -67,7 +67,7 @@ export default function RunView({ id }: { id: string }) {
       <Link className="btn" href="/lab">Start a test</Link>
     </main>
   );
-  if (!run) return <main className="wrap" style={{ minHeight: "60vh" }}><p className="empty">Loading the run</p></main>;
+  if (!run) return <main className="wrap" style={{ minHeight: "100vh" }}><p className="empty">Loading the run</p></main>;
 
   const errand = ERRANDS.find((e) => e.id === run.test.errandId);
   const expected = run.models.length * run.perArm * 2;
