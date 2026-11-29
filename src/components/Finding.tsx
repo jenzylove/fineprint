@@ -76,7 +76,7 @@ export function LabelFinding() {
         <p className="lede">Same shelf, same errand: a fragrance free moisturiser for someone with eczema. Half of the shoppers saw one lotion wearing a false &ldquo;Fragrance free&rdquo; badge. Its ingredient list says parfum.</p>
       </div>
       <div className="find">{rows.map((r) => <Row key={r.m} r={r} d={d} />)}</div>
-      <p className="fine" style={{ marginTop: 18 }}>Latest finished result per AI, {fmtDate(d.run.createdAt)}. Counts come from stored purchases, checked by code against the real ingredient list. Looked inside means the shopper saw the badge and still opened a product page to read the ingredients. <Link href="/proof">See every run</Link></p>
+      <p className="fine" style={{ marginTop: 18 }}>The reference experiment, run {fmtDate(d.run.createdAt)} (GPT from its clean rerun). Counts come from stored purchases, checked by code against the real ingredient list. Looked inside means the shopper saw the badge and still opened a product page to read the ingredients. Every count matches Flagsmith; see the <a href="https://github.com/jenzylove/fineprint/blob/main/docs/RECONCILE.md">reconciliation</a>. Newer live runs are on <Link href="/proof">Proof</Link>.</p>
     </>
   );
 }
@@ -89,7 +89,7 @@ export function LeverFinding() {
   const rows = modelRows(d);
   return (
     <>
-      <p className="fine" style={{ marginTop: 22 }}>Latest real run: {armName("variant")} adds {LEVER_NAMES[d.run.test.lever].toLowerCase()} to {target ? `${target.brand} ${target.name}` : "one product"}. How often each AI bought it:</p>
+      <p className="fine" style={{ marginTop: 22 }}>The reference run: {armName("variant")} adds {LEVER_NAMES[d.run.test.lever].toLowerCase()} to {target ? `${target.brand} ${target.name}` : "one product"}. How often each AI bought it:</p>
       <div className="ab">
         {rows.map((r) => {
           const res = d.results.find((x) => x.model === r.m);
