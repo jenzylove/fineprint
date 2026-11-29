@@ -92,7 +92,7 @@ export default function Home() {
                 <span className="eyebrow"><span className="sec-no">02</span> · How it works</span>
                 <h2 className="h-sec loud">One page. Two versions. Hundreds of AI shoppers<span className="hot">.</span></h2>
               </div>
-              <p className="lede">Flagsmith does the part nobody can fake: it picks the version for every shopper, counts what they bought, and says if the change mattered.</p>
+              <p className="lede">Flagsmith is the independent referee: it randomly assigns every shopper to A or B, keeps the record of who saw what and what they bought, says how sure it is that the change mattered, and ships the winner.</p>
             </div>
             <div className="track">
               <div className="station">

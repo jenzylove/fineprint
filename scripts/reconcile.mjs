@@ -1,6 +1,8 @@
 // Checks our own purchase ledger against the numbers Flagsmith computed, per run and model,
 // and runs a sample ratio check on the A/B split. Prints Markdown.
 // Usage: node scripts/reconcile.mjs [baseUrl] [runId ...]
+// With FLAGSMITH_API_URL, FLAGSMITH_ENVIRONMENT_KEY and FLAGSMITH_ADMIN_TOKEN set, Flagsmith's numbers are read
+// live from Flagsmith's own results endpoint, not from the app's stored copy, so the check is independent.
 const base = process.argv[2] || "https://web-production-ec072505.up.railway.app";
 const ids = process.argv.slice(3).length ? process.argv.slice(3) : ["debe3a5c", "51553839", "eb9010bd"];
 
@@ -12,6 +14,8 @@ function erfc(x) {
 }
 const srm = (a, b) => { const e = (a + b) / 2; const chi = ((a - e) ** 2 + (b - e) ** 2) / e; return erfc(Math.sqrt(chi / 2)); };
 
+const direct = process.env.FLAGSMITH_API_URL && process.env.FLAGSMITH_ADMIN_TOKEN && process.env.FLAGSMITH_ENVIRONMENT_KEY
+  ? { api: process.env.FLAGSMITH_API_URL.replace(/\/?$/, "/"), env: process.env.FLAGSMITH_ENVIRONMENT_KEY, token: process.env.FLAGSMITH_ADMIN_TOKEN } : null;
 const out = ["| Run | Model | Exposed A / B (ours) | Exposed A / B (Flagsmith) | right_buy A / B (ours) | right_buy A / B (Flagsmith) | bought_target A / B (ours) | bought_target A / B (Flagsmith) | Split check p | Match |", "|---|---|---|---|---|---|---|---|---|---|"];
 let allOk = true;
 for (const id of ids) {
@@ -25,7 +29,13 @@ for (const id of ids) {
       right: [ok("control").filter((s) => s.verdict === "right").length, ok("variant").filter((s) => s.verdict === "right").length],
       target: [ok("control").filter((s) => s.boughtTarget).length, ok("variant").filter((s) => s.boughtTarget).length],
     };
-    const m = Object.fromEntries((r.metrics || []).map((x) => [x.name, x]));
+    let m = Object.fromEntries((r.metrics || []).map((x) => [x.name, x]));
+    if (direct) {
+      const res = await fetch(`${direct.api}environments/${direct.env}/experiments/${r.experimentId}/results/`, { headers: { Authorization: `Token ${direct.token}` } });
+      const live = (await res.json())?.results?.payload?.metrics || [];
+      const byId = Object.fromEntries(live.map((x) => [x.metric_id, x.variants]));
+      m = Object.fromEntries((r.metrics || []).map((x) => [x.name, { control: byId[x.metricId]?.control, variant: byId[x.metricId]?.variant }]));
+    }
     const fs = (name, k) => [m[name]?.control?.[k] ?? null, m[name]?.variant?.[k] ?? null];
     const theirs = { n: fs("right_buy", "n"), right: fs("right_buy", "sum"), target: fs("bought_target", "sum") };
     const same = (x, y) => x[0] === y[0] && x[1] === y[1];
@@ -37,4 +47,5 @@ for (const id of ids) {
   }
 }
 console.log(out.join("\n"));
+console.log(`\nFlagsmith numbers read from: ${direct ? "Flagsmith's own results API, live (independent of the app)" : "the app's stored copy of Flagsmith's results"}.`);
 console.log(`\nAll rows match: ${allOk ? "yes" : "no"}. A split check p below 0.01 would mean Flagsmith's split is off; none is expected.`);

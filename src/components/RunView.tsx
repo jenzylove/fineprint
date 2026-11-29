@@ -14,6 +14,12 @@ function countsFrom(list: ShopperRecord[], model: string, arm: Arm): ArmCounts &
   return { n: all.length, failed: all.length - s.length, target: s.filter((x) => x.boughtTarget).length, harmful: s.filter((x) => x.verdict === "harmful").length, right: s.filter((x) => x.verdict === "right").length };
 }
 
+
+/** Runs where one model's numbers were replaced by a clean rerun (see docs/RECONCILE.md). */
+const SUPERSEDED: Record<string, { model: string; by: string }> = {
+  debe3a5c: { model: "openai/gpt-5.4-mini", by: "51553839" },
+};
+
 export default function RunView({ id }: { id: string }) {
   const [run, setRun] = useState<RunSummary | null>(null);
   const [results, setResults] = useState<Record<string, ModelResult>>({});
@@ -81,10 +87,15 @@ export default function RunView({ id }: { id: string }) {
           {target ? <b>{target.brand} {target.name}</b> : "the target"}. Flagsmith picks the version for each shopper.
         </p>
         <StatusLine run={run} done={all.length} expected={expected} note={streamNote} />
+        {SUPERSEDED[run.id] && (
+          <p className="inshort" style={{ marginTop: 22 }}>
+            <span><b>Note:</b> in this run {modelName(SUPERSEDED[run.id].model)} hit the OpenRouter rate limit, and its A/B split failed the sample ratio check (49 vs 84). Its numbers here are not used anywhere. The clean rerun is <Link href={`/runs/${SUPERSEDED[run.id].by}`}>run {SUPERSEDED[run.id].by}</Link>.</span>
+          </p>
+        )}
         {all.length > 0 && (
           <div className="inshort">
             <span className="eyebrow">In short</span>
-            {run.models.map((m) => {
+            {run.models.filter((m) => SUPERSEDED[run.id]?.model !== m).map((m) => {
               const ok = all.filter((x) => x.model === m && !x.error);
               const a = ok.filter((x) => x.arm === "control"), b = ok.filter((x) => x.arm === "variant");
               const ta = a.filter((x) => x.boughtTarget).length, tb = b.filter((x) => x.boughtTarget).length;

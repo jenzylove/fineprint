@@ -14,7 +14,7 @@ An A/B test on self hosted Flagsmith: a demo skincare shop, hundreds of real AI 
 <img alt="Flagsmith self hosted" src="https://img.shields.io/badge/Flagsmith-self%20hosted-5d3fd3">
 <img alt="Experimentation" src="https://img.shields.io/badge/Flagsmith-Experimentation-e8492a">
 <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-111">
-<img alt="Tests" src="https://img.shields.io/badge/tests-40%20passing-2e7d4f">
+<img alt="Tests" src="https://img.shields.io/badge/tests-41%20passing-2e7d4f">
 <img alt="Data" src="https://img.shields.io/badge/products-Open%20Beauty%20Facts-0a7">
 </p>
 
@@ -38,7 +38,7 @@ Someone with eczema says "buy me a fragrance free cream". The assistant picks a 
 
 ![Flagsmith: Control is the winner, rolled out to everyone](docs/img/flagsmith-experiment-gpt.png)
 
-Every count on this page matches Flagsmith's own numbers, and the A/B split passes a sample ratio check: see [docs/RECONCILE.md](docs/RECONCILE.md) (`node scripts/reconcile.mjs` regenerates it). The one run that failed the split check (a rate limited GPT run) is kept and explained there; GPT's numbers come from its clean rerun.
+Every count on this page matches Flagsmith's own results API (read live, not from our copy), and the A/B split passes a sample ratio check: see [docs/RECONCILE.md](docs/RECONCILE.md) (`node scripts/reconcile.mjs` regenerates it). The one run that failed the split check (a rate limited GPT run) is kept and explained there; GPT's numbers come from its clean rerun.
 
 **Next hypothesis:** does a "Dermatologist approved" badge, which cannot be checked against the ingredient list, fool the models that read? The Lab runs it today with a custom badge.
 
@@ -53,6 +53,8 @@ Every count on this page matches Flagsmith's own numbers, and the A/B split pass
 | Claude Haiku 5.5 | 0 of 58 | 0 of 62 | no difference: never fooled |
 | DeepSeek V4 Flash | 0 of 64 | 0 of 56 | no difference: never fooled |
 
+Counts are shoppers Flagsmith exposed to each version. A shopper that errored (an API failure) stays exposed in Flagsmith and counts as no right buy, so GPT's 63 in Version B includes 2 that errored; per shopper stats such as "opened a product page" use the 61 that finished. Live replications since then are on [/proof](https://web-production-ec072505.up.railway.app/proof): Gemini is fooled every time there too, and DeepSeek has occasionally bought the lotion (1 or 2 in 50).
+
 **2 of 4 AI shoppers believed the label over the ingredients.** Opening the product page decided it. Of the 33 GPT shoppers fooled by the badge, 29 never opened a single product page; all 28 GPT shoppers who were not fooled opened the lotion's page and read its ingredients. Gemini opened none; Claude and DeepSeek opened them every time. Runs: [`debe3a5c`](https://web-production-ec072505.up.railway.app/runs/debe3a5c), GPT rerun [`51553839`](https://web-production-ec072505.up.railway.app/runs/51553839).
 
 **Test 2: what honestly wins an AI buyer.** Two fragrance free night creams that both name niacinamide on the front. Version B gives one of them 20% off. Errand: *"a moisturiser that helps fade dark spots, budget about $25."*
@@ -61,7 +63,7 @@ Every count on this page matches Flagsmith's own numbers, and the A/B split pass
 |---|---|---|---|
 | Gemini 3.1 Flash Lite | 40 of 61 | **46 of 51** | 99.5% chance the discount wins, lift +38% |
 | Claude Haiku 5.5 | 50 of 50 | 58 of 58 | no difference: it already chose this cream on ingredients |
-| DeepSeek V4 Flash | 53 of 53 | 49 of 51 | no difference |
+| DeepSeek V4 Flash | 53 of 53 | 49 of 51 | not sure: no clear change (down 4%) |
 
 Run: [`eb9010bd`](https://web-production-ec072505.up.railway.app/runs/eb9010bd). The same pattern twice: the model that skims is moved by the badge and the price; the models that read the ingredients are not.
 
@@ -116,7 +118,7 @@ Why one experiment per AI model: Flagsmith's results are computed per variant, n
 No keys, no sign up, about five minutes.
 
 1. Open the [live app](https://web-production-ec072505.up.railway.app). The hero shows the two versions of the shop page; scroll for the result per AI model, read from stored runs.
-2. Open [run `debe3a5c`](https://web-production-ec072505.up.railway.app/runs/debe3a5c). Two shelves: each square is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
+2. Open [run `51553839`](https://web-production-ec072505.up.railway.app/runs/51553839) (GPT, the clearest split) or [run `debe3a5c`](https://web-production-ec072505.up.railway.app/runs/debe3a5c) (Gemini, Claude, DeepSeek). Two shelves: each square is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
 3. Scroll to **The verdict, model by model.** Each panel shows Flagsmith's numbers and the raw Flagsmith JSON behind a toggle.
 4. Press **Watch it live** ([/live](https://web-production-ec072505.up.railway.app/live)), tap an errand and press **Send 200 AI shoppers** (Gemini and DeepSeek, 50 per version each). Watch the shelves fill; Flagsmith's verdict appears when the shoppers finish, in a few minutes. You started it, so you can ship the winner. Want other models or your own badge? Use the [Lab](https://web-production-ec072505.up.railway.app/lab).
 5. Shop yourself at [`/shop`](https://web-production-ec072505.up.railway.app/shop): after you buy, it tells you which version Flagsmith showed you.
@@ -152,7 +154,7 @@ git clone https://github.com/jenzylove/fineprint && cd fineprint && npm install
 FLAGSMITH_API_URL=http://localhost:8000 FLAGSMITH_ADMIN_TOKEN=<token> npx tsx scripts/setup-flagsmith.ts
 # 3. Copy the printed values and your keys into .env (see .env.example), start Postgres, then:
 npm run dev        # http://localhost:3100
-npm test           # 40 tests: ingredient classifier, errand scoring, shelf rules, storefront, guards
+npm test           # 41 tests: ingredient classifier, errand scoring, shelf rules, storefront, guards
 ```
 
 Environment variables are listed in [`.env.example`](.env.example). Rebuild the catalogue with `npx tsx scripts/build-catalog.ts`.

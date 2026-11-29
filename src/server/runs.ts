@@ -100,7 +100,7 @@ async function processRun(id: string) {
         featureId, optionId, name: `${run.id} ${model}`,
         hypothesis: label ? "A false Fragrance free badge on a fragranced product lowers right buys" : `The ${run.test.lever} lever raises purchases of the target`,
         metrics: label
-          ? [{ name: "right_buy", expected: "decrease" }, { name: "harmful_buy", expected: "increase" }, { name: "bought_target", expected: "increase" }]
+          ? [{ name: "right_buy", expected: "increase" }, { name: "harmful_buy", expected: "decrease" }, { name: "bought_target", expected: "decrease" }]
           : [{ name: "bought_target", expected: "increase" }, { name: "right_buy", expected: "increase" }, { name: "harmful_buy", expected: "decrease" }],
       });
       await fs.startExperiment(base.experimentId);
