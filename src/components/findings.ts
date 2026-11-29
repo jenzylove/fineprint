@@ -21,8 +21,8 @@ export function countsFor(d: RunDetail, model: string): { a: ArmCounts; b: ArmCo
 
 /** Label test: combine the latest finished result for each AI across label runs on the same shelf. */
 async function loadLabel(): Promise<Finding | null> {
-  const runs = (await listRuns()).filter((r) => r.test.kind === "label").sort((x, y) => y.createdAt.localeCompare(x.createdAt));
-  const done = runs.filter((r) => r.status === "done").slice(0, 6);
+  const runs = (await listRuns()).filter((r) => r.test.kind === "label" && r.test.errandId === "eczema_fragrance_free").sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+  const done = runs.filter((r) => r.status === "done").slice(0, 10);
   const pick = done[0] || runs.find((r) => r.status !== "failed");
   if (!pick) return null;
   const details = await Promise.all((done.length ? done : [pick]).map((r) => getRun(r.id)));
