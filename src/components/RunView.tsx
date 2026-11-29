@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ApiError, getProduct, getRun, ownerToken, shipRun, streamRun } from "./api";
-import { armLabel, armName, chanceLabel, doneOf, failedOf, fmtDate, LEVER_NAMES, STATUS_LINE, verdictWord, verdictWords } from "./format";
+import { modelName, armLabel, armName, chanceLabel, doneOf, failedOf, fmtDate, LEVER_NAMES, STATUS_LINE, verdictWord, verdictWords } from "./format";
 import ModelTag from "./ModelTag";
 import { leverBadge, Listing, vClass } from "./Shelf";
 import { ERRANDS } from "@/lib/errands";
@@ -81,6 +81,22 @@ export default function RunView({ id }: { id: string }) {
           {target ? <b>{target.brand} {target.name}</b> : "the target"}. Flagsmith picks the version for each shopper.
         </p>
         <StatusLine run={run} done={all.length} expected={expected} note={streamNote} />
+        {all.length > 0 && (
+          <div className="inshort">
+            <span className="eyebrow">In short</span>
+            {run.models.map((m) => {
+              const ok = all.filter((x) => x.model === m && !x.error);
+              const a = ok.filter((x) => x.arm === "control"), b = ok.filter((x) => x.arm === "variant");
+              const ta = a.filter((x) => x.boughtTarget).length, tb = b.filter((x) => x.boughtTarget).length;
+              const what = target ? `the ${target.brand} ${target.name}` : "the changed product";
+              const moved = Math.abs(tb / Math.max(b.length, 1) - ta / Math.max(a.length, 1)) >= 0.15;
+              return (
+                <p key={m}><b>{modelName(m)}</b> bought {what} <b>{tb} of {b.length}</b> times in Version B, and <b>{ta} of {a.length}</b> in Version A.{" "}
+                  {a.length + b.length < 10 ? "" : moved ? (tb > ta ? (isLabel ? "The fake badge fooled it." : "The change moved it.") : "The change pushed it away.") : "The change made no real difference."}</p>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section className="wrap" style={{ paddingBottom: 8 }}>

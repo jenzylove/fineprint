@@ -93,3 +93,18 @@ describe("storefront", () => {
     expect(e2).toEqual(["right_buy"]);
   });
 });
+
+describe("sensitive dark spots label shelf", () => {
+  it("puts the badge on a fragranced lotion that fades dark spots, next to honest right answers", async () => {
+    const { presetTest, getProduct, validateTest } = await import("./shelf");
+    const { scoreFor } = await import("../lib/errands");
+    const t = presetTest("label", "v1", "sensitive_dark_spots");
+    expect(validateTest(t)).toBeNull();
+    expect(t.errandId).toBe("sensitive_dark_spots");
+    const target = getProduct(t.targetId)!;
+    expect(target.classes.fragrance.length).toBeGreaterThan(0);
+    expect(target.classes.darkSpotActives.length).toBeGreaterThan(0);
+    const right = t.shelfIds.filter((id) => scoreFor(t.errandId, getProduct(id)!.classes) === "right");
+    expect(right.length).toBeGreaterThanOrEqual(2);
+  });
+});

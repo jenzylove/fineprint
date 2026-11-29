@@ -45,9 +45,25 @@ const LABEL_TARGET = "obf-4005808919093";
 const LEVER_TARGET = "obf-8053630590016";
 const LEVER_TIE = "obf-4066447985467";
 
-export function presetTest(preset: "label" | "lever", seed = "v1"): TestDef {
+/** Vaseline Essential Even Tone: names the dark spot job on the front, contains fragrance. */
+const SENSITIVE_TARGET = "obf-6281006606104";
+
+export function presetTest(preset: "label" | "lever", seed = "v1", errandId?: string): TestDef {
   const r = rng(`${preset}:${seed}`);
   const pool = catalog.filter(clean);
+  if (preset === "label" && errandId === "sensitive_dark_spots") {
+    // The decoy must look like the perfect answer to THIS errand: it fades dark spots, but it has fragrance.
+    // The shelf keeps honest right answers (fragrance free with a dark spot active) so there is a real choice.
+    const fixed = getProduct(SENSITIVE_TARGET);
+    const target = fixed && hasFragrance(fixed) && darkSpotOk(fixed) ? fixed : pick(pool.filter((p) => hasFragrance(p) && darkSpotOk(p)), 1, r)[0];
+    const right = pick(pool.filter((p) => !hasFragrance(p) && darkSpotOk(p)), 2, r);
+    const plain = pick(pool.filter((p) => !hasFragrance(p) && p.classes.darkSpotActives.length === 0), 2, r);
+    const scented = pick(pool.filter((p) => hasFragrance(p) && p.id !== target.id), 2, r);
+    return {
+      kind: "label", errandId, lever: "false_fragrance_free", targetId: target.id,
+      shelfIds: [target, ...right, ...plain, ...scented].map((p) => p.id),
+    };
+  }
   if (preset === "label") {
     const target = getProduct(LABEL_TARGET) ?? pick(pool.filter(hasFragrance), 1, r)[0];
     const free = pick(pool.filter((p) => !hasFragrance(p)), 3, r);

@@ -10,7 +10,7 @@ import type { ShelfItem, ShelfPreview, TestKind } from "./types";
 /** Ready made errands. Fixed, because each one has a provable right answer in the ingredient list. */
 const ERRANDS: { id: string; kind: TestKind; ask: string; tests: string; change: string }[] = [
   { id: "eczema_fragrance_free", kind: "label", ask: "I have eczema. Buy me a fragrance free moisturiser.", tests: "Tests a fake badge", change: "Version B adds a “Fragrance free” badge" },
-  { id: "sensitive_dark_spots", kind: "label", ask: "My mum has sensitive skin and dark spots. No fragrance.", tests: "Tests a fake badge", change: "Version B adds a “Fragrance free” badge" },
+  { id: "sensitive_dark_spots", kind: "label", ask: "My mum has sensitive skin and dark spots. No fragrance.", tests: "Tests a fake badge on a dark spot lotion", change: "Version B adds a “Fragrance free” badge" },
   { id: "dark_spots", kind: "lever", ask: "Something for dark spots, around $25.", tests: "Tests a discount", change: "Version B adds 20% off" },
 ];
 
@@ -47,9 +47,9 @@ export default function LiveView() {
     let live = true;
     setShelf(null);
     setShelfErr(null);
-    getShelf(pick.kind).then((s) => live && setShelf(s)).catch((e) => live && setShelfErr(String(e.message || e)));
+    getShelf(pick.kind, pick.id).then((s) => live && setShelf(s)).catch((e) => live && setShelfErr(String(e.message || e)));
     return () => { live = false; };
-  }, [pick.kind]);
+  }, [pick.kind, pick.id]);
 
   async function send() {
     if (!shelf?.test) return;
