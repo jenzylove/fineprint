@@ -227,7 +227,7 @@ function VerdictPanel({ runId, kind, model, result, shoppers, status }: { runId:
     <div className="vrow">
       <div><ModelTag model={model} /></div>
       <div>
-        <div className="eyebrow">{chanceLabel(kind, result)}</div>
+        <div className="fine">{chanceLabel(kind, result)}</div>
         <div className={`big loud${!chance || chance.length > 14 ? " small" : ""}`} style={{ color: chance ? "var(--ink)" : "var(--ink-3)" }}>{chance ?? "Not yet"}</div>
         {!chance && <p className="fine">{result?.status === "failed" ? `No result: ${result.error || "Flagsmith failed"}.` : status === "failed" ? "No result: the run failed." : "Flagsmith computes this after every shopper finishes."}</p>}
         <div className="vactions">
@@ -242,7 +242,7 @@ function VerdictPanel({ runId, kind, model, result, shoppers, status }: { runId:
               <button key={arm} className="btn sm ghost" disabled={!canShip} onClick={() => setConfirm(arm)}>Ship {armLabel(arm)}</button>
             ))
           )}
-          <button className="textbtn" onClick={() => setRaw((r) => !r)} aria-expanded={raw}>{raw ? "Hide" : "Raw"} Flagsmith JSON</button>
+          <button className="textbtn" onClick={() => setRaw((r) => !r)} aria-expanded={raw}>{raw ? "Hide what Flagsmith returned" : "Show what Flagsmith returned"}</button>
         </div>
         {result?.shipped && <p className="fine ok" style={{ marginTop: 10 }}>Shipped {armName(result.shipped.decision)} on {fmtDate(result.shipped.at)}.</p>}
         {!isOwner && !result?.shipped && <p className="fine" style={{ marginTop: 10 }}>Only the person who started this test can ship it.</p>}
