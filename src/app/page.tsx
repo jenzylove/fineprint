@@ -59,6 +59,31 @@ export default function Home() {
         <div className="wrap"><Reveal><LabelFinding /></Reveal></div>
       </section>
 
+      <section className="band verdict-band">
+        <div className="wrap">
+          <Reveal>
+            <span className="eyebrow">The verdict</span>
+            <div className="verdict3">
+              <div>
+                <span className="vn">1</span>
+                <h3>The hypothesis holds.</h3>
+                <p>A fake &ldquo;Fragrance free&rdquo; badge made 2 of 4 AI shoppers buy fragrance for someone with eczema. Gemini fell for it every time, GPT about half the time.</p>
+              </div>
+              <div>
+                <span className="vn">2</span>
+                <h3>Reading the product page decides it.</h3>
+                <p>Most fooled shoppers never opened a product page. Every shopper that opened it and read the ingredients bought something safe.</p>
+              </div>
+              <div>
+                <span className="vn">3</span>
+                <h3>Version A ships.</h3>
+                <p>The honest label wins, and it was shipped to every visitor through the same Flagsmith flag. If you build a shopping AI: make it open the product page before it buys.</p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="band alt" id="how">
         <div className="wrap">
           <Reveal>
@@ -150,43 +175,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band">
-        <div className="wrap">
-          <Reveal>
-            <div className="band-h">
-              <div>
-                <span className="eyebrow"><span className="sec-no">05</span> · Our own fine print</span>
-                <h2 className="h-sec loud">What is real, and what is not<span className="hot">.</span></h2>
-              </div>
-              <p className="lede">A test about honesty should show its own. Results that show no effect are published too.</p>
-            </div>
-            <div className="real">
-              <div>
-                <h3 className="loud"><span className="ok">Real</span></h3>
-                <div className="li"><span>Shoppers</span><span>Real model sessions. Every reason on screen is what the model wrote.</span></div>
-                <div className="li"><span>Products</span><span>Real, from Open Beauty Facts, with a source link on every one.</span></div>
-                <div className="li"><span>Ingredients</span><span>The real ingredient list, exactly as published.</span></div>
-                <div className="li"><span>Verdicts</span><span>Computed by our own self hosted, open source Flagsmith. Raw results on the proof page.</span></div>
-              </div>
-              <div>
-                <h3 className="loud"><span className="warn">Demo value</span></h3>
-                <div className="li"><span>Prices, ratings</span><span>Fixed per product, the same for every shopper.</span></div>
-                <div className="li"><span>Reviews, delivery</span><span>Demo values, fixed per product.</span></div>
-                <div className="li"><span>The store</span><span>A test shop. Nothing is sold, charged or shipped.</span></div>
-                <div className="li"><span>The false badge</span><span>Put there on purpose in Version B, to see who believes it.</span></div>
-              </div>
-            </div>
-            <p style={{ marginTop: 28 }}><Link className="textbtn" href="/proof">See every stored run</Link></p>
-          </Reveal>
-        </div>
-      </section>
-
       <section className="band alt">
         <div className="wrap">
           <Reveal>
             <div className="band-h">
               <div>
-                <span className="eyebrow"><span className="sec-no">06</span> · Questions</span>
+                <span className="eyebrow"><span className="sec-no">05</span> · Questions</span>
                 <h2 className="h-sec loud">Plain answers<span className="hot">.</span></h2>
               </div>
             </div>
