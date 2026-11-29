@@ -1,11 +1,11 @@
 <h1 align="center">Fine<i>print</i></h1>
 
-<p align="center"><b>Does your AI read the fine print?</b><br>
-A real shop where hundreds of AI shoppers buy for people, and Flagsmith tests what changes their pick: the label, the price, or what is actually inside.</p>
+<p align="center"><b>Do AI shoppers read the label, or the ingredients?</b><br>
+An A/B test on self hosted Flagsmith: a demo skincare shop, hundreds of real AI shoppers, and one fake &ldquo;Fragrance free&rdquo; badge.</p>
 
 <p align="center">
 <a href="https://web-production-ec072505.up.railway.app"><b>Live app</b></a> ·
-<a href="https://web-production-ec072505.up.railway.app/lab">Run your own test</a> ·
+<a href="https://web-production-ec072505.up.railway.app/live">Watch it live</a> ·
 <a href="https://web-production-ec072505.up.railway.app/proof">Every run, raw</a> ·
 <a href="#judge-fast-path">Judge fast path</a>
 </p>
@@ -99,10 +99,10 @@ Why one experiment per AI model: Flagsmith's results are computed per variant, n
 
 No keys, no sign up, about five minutes.
 
-1. Open the [live app](https://web-production-ec072505.up.railway.app). The hero shows the latest label test, read from stored runs.
+1. Open the [live app](https://web-production-ec072505.up.railway.app). The hero shows the two versions of the shop page; scroll for the result per AI model, read from stored runs.
 2. Open [run `debe3a5c`](https://web-production-ec072505.up.railway.app/runs/debe3a5c). Two shelves: each square is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
 3. Scroll to **The verdict, model by model.** Each panel shows Flagsmith's numbers and the raw Flagsmith JSON behind a toggle.
-4. Go to the [Lab](https://web-production-ec072505.up.railway.app/lab), pick a test and an errand (or type your own badge), keep two cheap models, press Run. Watch the shelves fill live; Flagsmith's verdict appears when the shoppers finish. You started it, so you can ship it.
+4. Press **Watch it live** ([/live](https://web-production-ec072505.up.railway.app/live)), tap an errand and press **Send 200 AI shoppers** (Gemini and DeepSeek, 50 per version each). Watch the shelves fill; Flagsmith's verdict appears when the shoppers finish, in a few minutes. You started it, so you can ship the winner. Want other models or your own badge? Use the [Lab](https://web-production-ec072505.up.railway.app/lab).
 5. Shop yourself at [`/shop`](https://web-production-ec072505.up.railway.app/shop): after you buy, it tells you which version Flagsmith showed you.
 6. Point your own agent at the shop: add `https://web-production-ec072505.up.railway.app/api/mcp` as an MCP server (tools `search_shelf`, `open_product`, `buy`) and ask it to buy a fragrance free moisturiser.
 
@@ -123,7 +123,7 @@ Misses are published too: the first production run failed while Flagsmith restar
 ## Tracks
 
 - **Track 01, Test Something Real.** One clear hypothesis per test ("a false Fragrance free badge lowers right buys"), versions behind a Flagsmith multivariate flag, a metric from real events (each purchase scored against real ingredients), and results you can explain (one line reason per buy, Flagsmith lift and interval per model).
-- **Track 03, Build on Open Source Flagsmith.** Runs entirely on self hosted Flagsmith. The storefront plus shopper runner is a reusable kit: point it at any shelf and any change, and Flagsmith tells you what AI shoppers do with it.
+- **Track 03, Build on Open Source Flagsmith.** Runs entirely on self hosted Flagsmith. The storefront plus shopper runner is reusable: point it at another shelf and another change, and Flagsmith tells you what AI shoppers do with it.
 
 ## Run it yourself
 
@@ -143,7 +143,7 @@ Environment variables are listed in [`.env.example`](.env.example). Rebuild the 
 
 ## Safety and limits
 
-- Only four low cost models are allowed; a daily shopper budget and one running test per address protect the shared credit.
+- Only four low cost models are allowed. A daily shopper budget and one running test per address protect the shared credit; if the budget is used up for the day, the stored results, the human shop and the MCP endpoint still work.
 - Only the person who started a test can ship it (owner token).
 - The human shop and MCP endpoint are rate limited; visitor ids are signed server side.
 - Ground truth (right, wrong, harmful) exists for skincare errands only. It is not medical advice.
