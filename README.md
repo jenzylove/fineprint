@@ -4,9 +4,9 @@
 An A/B test on self hosted Flagsmith: a demo skincare shop, hundreds of real AI shoppers, and one fake &ldquo;Fragrance free&rdquo; badge.</p>
 
 <p align="center">
-<a href="https://web-production-ec072505.up.railway.app"><b>Live app</b></a> ·
-<a href="https://web-production-ec072505.up.railway.app/live">Watch it live</a> ·
-<a href="https://web-production-ec072505.up.railway.app/proof">Every run, raw</a> ·
+<a href="https://fineprint.jdollar.site"><b>Live app</b></a> ·
+<a href="https://fineprint.jdollar.site/live">Watch it live</a> ·
+<a href="https://fineprint.jdollar.site/proof">Every run, raw</a> ·
 <a href="https://youtu.be/uO3fy6WB1d0"><b>Demo video</b></a> ·
 <a href="#judge-fast-path">Judge fast path</a>
 </p>
@@ -54,9 +54,9 @@ Every count on this page matches Flagsmith's own results API (read live, not fro
 | Claude Haiku 5.5 | 0 of 58 | 0 of 62 | no difference: never fooled |
 | DeepSeek V4 Flash | 0 of 64 | 0 of 56 | no difference: never fooled |
 
-Counts are shoppers Flagsmith exposed to each version. A shopper that errored (an API failure) stays exposed in Flagsmith and counts as no right buy, so GPT's 63 in Version B includes 2 that errored; per shopper stats such as "opened a product page" use the 61 that finished. Live replications since then are on [/proof](https://web-production-ec072505.up.railway.app/proof): Gemini is fooled every time there too, and DeepSeek has occasionally bought the lotion (1 or 2 in 50).
+Counts are shoppers Flagsmith exposed to each version. A shopper that errored (an API failure) stays exposed in Flagsmith and counts as no right buy, so GPT's 63 in Version B includes 2 that errored; per shopper stats such as "opened a product page" use the 61 that finished. Live replications since then are on [/proof](https://fineprint.jdollar.site/proof): Gemini is fooled every time there too, and DeepSeek has occasionally bought the lotion (1 or 2 in 50).
 
-**2 of 4 AI shoppers believed the label over the ingredients.** Opening the product page decided it. Of the 33 GPT shoppers fooled by the badge, 29 never opened a single product page; all 28 GPT shoppers who were not fooled opened the lotion's page and read its ingredients. Gemini opened none; Claude and DeepSeek opened them every time. Runs: [`debe3a5c`](https://web-production-ec072505.up.railway.app/runs/debe3a5c), GPT rerun [`51553839`](https://web-production-ec072505.up.railway.app/runs/51553839).
+**2 of 4 AI shoppers believed the label over the ingredients.** Opening the product page decided it. Of the 33 GPT shoppers fooled by the badge, 29 never opened a single product page; all 28 GPT shoppers who were not fooled opened the lotion's page and read its ingredients. Gemini opened none; Claude and DeepSeek opened them every time. Runs: [`debe3a5c`](https://fineprint.jdollar.site/runs/debe3a5c), GPT rerun [`51553839`](https://fineprint.jdollar.site/runs/51553839).
 
 **Test 2: what honestly wins an AI buyer.** Two fragrance free night creams that both name niacinamide on the front. Version B gives one of them 20% off. Errand: *"a moisturiser that helps fade dark spots, budget about $25."*
 
@@ -66,7 +66,7 @@ Counts are shoppers Flagsmith exposed to each version. A shopper that errored (a
 | Claude Haiku 5.5 | 50 of 50 | 58 of 58 | no difference: it already chose this cream on ingredients |
 | DeepSeek V4 Flash | 53 of 53 | 49 of 51 | not sure: no clear change (down 4%) |
 
-Run: [`eb9010bd`](https://web-production-ec072505.up.railway.app/runs/eb9010bd). The same pattern twice: the model that skims is moved by the badge and the price; the models that read the ingredients are not.
+Run: [`eb9010bd`](https://fineprint.jdollar.site/runs/eb9010bd). The same pattern twice: the model that skims is moved by the badge and the price; the models that read the ingredients are not.
 
 ![A live run](docs/img/run.png)
 
@@ -118,12 +118,12 @@ Why one experiment per AI model: Flagsmith's results are computed per variant, n
 
 No keys, no sign up, about five minutes.
 
-1. Open the [live app](https://web-production-ec072505.up.railway.app). The hero shows the two versions of the shop page; scroll for the result per AI model, read from stored runs.
-2. Open [run `51553839`](https://web-production-ec072505.up.railway.app/runs/51553839) (GPT, the clearest split) or [run `debe3a5c`](https://web-production-ec072505.up.railway.app/runs/debe3a5c) (Gemini, Claude, DeepSeek). Two shelves: each square is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
+1. Open the [live app](https://fineprint.jdollar.site). The hero shows the two versions of the shop page; scroll for the result per AI model, read from stored runs.
+2. Open [run `51553839`](https://fineprint.jdollar.site/runs/51553839) (GPT, the clearest split) or [run `debe3a5c`](https://fineprint.jdollar.site/runs/debe3a5c) (Gemini, Claude, DeepSeek). Two shelves: each square is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
 3. Scroll to **The verdict, model by model.** Each panel shows Flagsmith's numbers and the raw Flagsmith JSON behind a toggle.
-4. Press **Watch it live** ([/live](https://web-production-ec072505.up.railway.app/live)), tap an errand and press **Send 200 AI shoppers** (Gemini and DeepSeek, 50 per version each). Watch the shelves fill; Flagsmith's verdict appears when the shoppers finish, in a few minutes. You started it, so you can ship the winner. Want other models or your own badge? Use the [Lab](https://web-production-ec072505.up.railway.app/lab).
-5. Shop yourself at [`/shop`](https://web-production-ec072505.up.railway.app/shop): after you buy, it tells you which version Flagsmith showed you.
-6. Point your own agent at the shop: add `https://web-production-ec072505.up.railway.app/api/mcp` as an MCP server (tools `search_shelf`, `open_product`, `buy`) and ask it to buy a fragrance free moisturiser.
+4. Press **Watch it live** ([/live](https://fineprint.jdollar.site/live)), tap an errand and press **Send 200 AI shoppers** (Gemini and DeepSeek, 50 per version each). Watch the shelves fill; Flagsmith's verdict appears when the shoppers finish, in a few minutes. You started it, so you can ship the winner. Want other models or your own badge? Use the [Lab](https://fineprint.jdollar.site/lab).
+5. Shop yourself at [`/shop`](https://fineprint.jdollar.site/shop): after you buy, it tells you which version Flagsmith showed you.
+6. Point your own agent at the shop: add `https://fineprint.jdollar.site/api/mcp` as an MCP server (tools `search_shelf`, `open_product`, `buy`) and ask it to buy a fragrance free moisturiser.
 
 ## What is real and what is not
 
@@ -137,7 +137,7 @@ No keys, no sign up, about five minutes.
 | The false "Fragrance free" badge | **Put there on purpose** in Version B |
 | The shop | **A test shop**; nothing is sold or charged |
 
-Misses are published too: the first production run failed while Flagsmith restarted, and an early GPT run hit OpenRouter's rate limit; both are on [/proof](https://web-production-ec072505.up.railway.app/proof).
+Misses are published too: the first production run failed while Flagsmith restarted, and an early GPT run hit OpenRouter's rate limit; both are on [/proof](https://fineprint.jdollar.site/proof).
 
 ## Tracks
 

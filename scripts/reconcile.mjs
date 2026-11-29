@@ -3,7 +3,7 @@
 // Usage: node scripts/reconcile.mjs [baseUrl] [runId ...]
 // With FLAGSMITH_API_URL, FLAGSMITH_ENVIRONMENT_KEY and FLAGSMITH_ADMIN_TOKEN set, Flagsmith's numbers are read
 // live from Flagsmith's own results endpoint, not from the app's stored copy, so the check is independent.
-const base = process.argv[2] || "https://web-production-ec072505.up.railway.app";
+const base = process.argv[2] || "https://fineprint.jdollar.site";
 const ids = process.argv.slice(3).length ? process.argv.slice(3) : ["debe3a5c", "51553839", "eb9010bd"];
 
 // chi square, 1 degree of freedom, expected 50/50; p value via the complementary error function
