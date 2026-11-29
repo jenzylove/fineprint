@@ -76,7 +76,7 @@ export default function LabView() {
   return (
     <main>
       <section className="wrap page-h">
-        <span className="eyebrow">The lab · test shelf 01: skincare</span>
+        <span className="eyebrow">The lab · demo skincare shop</span>
         <h1 className="h-page loud">Set up a test<span className="hot">.</span></h1>
         <p className="lede">Pick what Version B changes and which AI shoppers to send. Flagsmith decides which version each shopper sees, then counts what they bought.</p>
       </section>

@@ -36,7 +36,7 @@ export default function ShopView() {
   return (
     <main>
       <section className="wrap page-h">
-        <span className="eyebrow">The live shop · test shelf 01: skincare</span>
+        <span className="eyebrow">The live shop · demo skincare shop</span>
         <h1 className="h-page loud">Now you are the shopper<span className="hot">.</span></h1>
         {errand && <p className="lede" style={{ maxWidth: 760 }}>Your errand, the same one the AI shoppers get: <b>&ldquo;{errand.ask}&rdquo;</b></p>}
         <p className="fine" style={{ marginTop: 14 }}>Flagsmith already picked which version of this shelf you see. You find out which one after you buy. Nothing is charged.</p>
