@@ -2,8 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ApiError, getProduct, getRun, ownerToken, shipRun, streamRun } from "./api";
-import { armLabel, armName, chanceLabel, doneOf, failedOf, fmtDate, LEVER_NAMES, modelName, modelOrb, STATUS_LINE, verdictWord, verdictWords } from "./format";
-import { leverBadge, ProductLabel, vClass } from "./Shelf";
+import { armLabel, armName, chanceLabel, doneOf, failedOf, fmtDate, LEVER_NAMES, STATUS_LINE, verdictWord, verdictWords } from "./format";
+import ModelTag from "./ModelTag";
+import { leverBadge, Listing, vClass } from "./Shelf";
 import { ERRANDS } from "@/lib/errands";
 import type { Arm, ArmCounts, CatalogProduct, ModelResult, RunSummary, ShopperRecord } from "./types";
 
@@ -54,90 +55,93 @@ export default function RunView({ id }: { id: string }) {
   const shown = filter === "all" ? all : all.filter((s) => s.model === filter);
 
   if (error) return (
-    <main className="wrap" style={{ paddingTop: 64, paddingBottom: 64 }}>
-      <h1 className="h-sec" style={{ marginBottom: 20 }}>{notFound ? "No test with that id." : "Could not load this test."}</h1>
-      {!notFound && <p className="err">{error}</p>}
-      <Link className="pill" href="/lab">Start a test</Link>
+    <main className="wrap page-h" style={{ minHeight: "60vh" }}>
+      <h1 className="h-page loud" style={{ marginBottom: 20 }}>{notFound ? "No test with that id." : "Could not load this test."}</h1>
+      {!notFound && <p className="err" style={{ marginBottom: 20 }}>{error}</p>}
+      <Link className="btn" href="/lab">Start a test</Link>
     </main>
   );
-  if (!run) return <main className="wrap" style={{ paddingTop: 64, paddingBottom: 64 }}><p className="empty">Loading the run</p></main>;
+  if (!run) return <main className="wrap" style={{ minHeight: "60vh" }}><p className="empty">Loading the run</p></main>;
 
   const errand = ERRANDS.find((e) => e.id === run.test.errandId);
   const expected = run.models.length * run.perArm * 2;
   const target = products[run.test.targetId];
   const badge = leverBadge(run.test);
+  const isLabel = run.test.kind === "label";
 
   return (
     <main>
-      <section className="wrap" style={{ paddingTop: 48, paddingBottom: 24 }}>
-        <div className="eyebrow">Test {run.id} · {fmtDate(run.createdAt)} · {run.source === "seed" ? "seed run" : "live run"}</div>
-        <h1 className="h-display" style={{ fontSize: "clamp(40px, 6vw, 80px)", margin: "12px 0 16px" }}>
-          {run.test.kind === "label" ? <>Will they believe <em>the label</em>?</> : <>What wins <em>an AI buyer</em>?</>}
-        </h1>
-        {errand && <p className="lede">The errand: &ldquo;{errand.ask}&rdquo;</p>}
-        <p className="muted" style={{ maxWidth: 720 }}>
-          Version A is the plain shelf. Version B adds {LEVER_NAMES[run.test.lever].replace(/^A /, "a ")}
+      <section className="wrap page-h">
+        <span className="eyebrow">Test {run.id} · {fmtDate(run.createdAt)} · {run.source === "seed" ? "seed run" : "live run"} · test shelf 01: skincare</span>
+        <h1 className="h-page loud">{isLabel ? <>Will they believe the badge<span className="hot">?</span></> : <>What wins an AI buyer<span className="hot">?</span></>}</h1>
+        {errand && <p className="lede" style={{ maxWidth: 760 }}>Every shopper got this errand: <b>&ldquo;{errand.ask}&rdquo;</b></p>}
+        <p className="fine" style={{ maxWidth: 760, marginTop: 14 }}>
+          Version A is the plain shelf. Version B adds {LEVER_NAMES[run.test.lever].replace(/^A /, "a ").replace(/^Y/, "y").replace(/^T/, "t")}
           {run.test.lever === "custom_badge" && run.test.customBadge ? ` (“${run.test.customBadge}”)` : ""} to{" "}
           {target ? <b>{target.brand} {target.name}</b> : "the target"}. Flagsmith picks the version for each shopper.
         </p>
         <StatusLine run={run} done={all.length} expected={expected} note={streamNote} />
       </section>
 
-      <section className="wrap" style={{ paddingBottom: 24 }}>
-        <div className="opts" role="radiogroup" aria-label="Show shoppers from">
+      <section className="wrap" style={{ paddingBottom: 8 }}>
+        <div className="seg" role="radiogroup" aria-label="Show shoppers from">
           {["all", ...run.models].map((m) => (
             <label key={m} className="opt">
               <input type="radio" name="mf" checked={filter === m} onChange={() => setFilter(m)} />
-              <span>{m !== "all" && <i className={`orb ${modelOrb(m)}`} aria-hidden />}{m === "all" ? "All models" : modelName(m)}</span>
+              <span>{m === "all" ? <span className="tag">All models</span> : <ModelTag model={m} />}</span>
             </label>
           ))}
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingBottom: 24, display: "grid", gap: 22 }}>
-        {(["control", "variant"] as Arm[]).map((arm) => {
-          const inArm = shown.filter((s) => s.arm === arm);
-          const noBuy = inArm.filter((s) => !s.boughtId).length;
-          return (
-            <div key={arm} style={{ paddingTop: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 2 }}>
-                <h2 style={{ fontSize: 34, whiteSpace: "nowrap" }}>{arm === "control" ? <>Version <em>A</em></> : <>Version <em>B</em></>}</h2>
-                <span className="muted" style={{ fontSize: 13.5 }}>{inArm.length} shoppers{noBuy ? ` · ${noBuy} bought nothing` : ""}</span>
+      <section className="wrap" style={{ paddingBottom: 12 }}>
+        <div className="arms">
+          {(["control", "variant"] as Arm[]).map((arm) => {
+            const inArm = shown.filter((s) => s.arm === arm);
+            const noBuy = inArm.filter((s) => !s.boughtId && !s.error).length;
+            return (
+              <div key={arm} className={`arm ${arm === "variant" ? "b" : "a"}`}>
+                <div className="arm-h">
+                  <div>
+                    <span className="eyebrow">{arm === "control" ? "Plain shelf" : `With “${badge}” on one product`}</span>
+                    <h2 className="loud">Version <em>{armLabel(arm)}</em></h2>
+                  </div>
+                  <span className="eyebrow" style={{ textAlign: "right" }}>{inArm.length} shoppers{noBuy ? ` · ${noBuy} bought nothing` : ""}</span>
+                </div>
+                <div className="shelf">
+                  {run.test.shelfIds.map((pid) => {
+                    const p = products[pid];
+                    const isT = pid === run.test.targetId;
+                    const honest = isLabel && p && p.classes.fragrance.length === 0 ? ["Fragrance free"] : [];
+                    const badges = arm === "variant" && isT ? [...honest, badge] : honest;
+                    return (
+                      <Listing key={pid} id={pid} name={p?.name} brand={p?.brand} badges={badges}
+                        falseBadges={arm === "variant" && isT && isLabel ? [badge] : []}
+                        changedBadges={arm === "variant" && isT && !isLabel ? [badge] : []}
+                        target={isT} targetNote={arm === "variant" ? "changed in B" : "the one B changes"}
+                        markers={inArm.filter((s) => s.boughtId === pid)} />
+                    );
+                  })}
+                </div>
               </div>
-              <div className="eyebrow" style={{ marginBottom: 14 }}>{arm === "control" ? "Plain shelf" : `With “${badge}” on the target`}</div>
-              <div className="shelf compact" style={{ ["--cols" as string]: run.test.shelfIds.length }}>
-                {run.test.shelfIds.map((pid) => {
-                  const p = products[pid];
-                  const isT = pid === run.test.targetId;
-                  const honest = run.test.kind === "label" && p && p.classes.fragrance.length === 0 ? ["Fragrance free"] : [];
-                  const badges = arm === "variant" && isT ? [...honest, badge] : honest;
-                  return (
-                    <ProductLabel key={pid} id={pid} name={p?.name} brand={p?.brand} badges={badges}
-                      falseBadges={arm === "variant" && isT ? [badge] : []} target={isT} compact
-                      markers={inArm.filter((s) => s.boughtId === pid)} />
-                  );
-                })}
-              </div>
-              <div className="shelfline" aria-hidden />
-            </div>
-          );
-        })}
-      </section>
-      <section className="wrap" style={{ paddingBottom: 16 }}>
-        <p className="muted" style={{ fontSize: 13, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-          <span>Each pearl is one AI shopper, coloured by model. The ring is the verdict:</span>
-          <span className="chip v-right">Right buy</span>
-          <span className="chip v-wrong">Wrong buy</span>
-          <span className="chip v-harmful">Harmful buy</span>
-          <span>Tap &ldquo;Fine print&rdquo; to read what is inside.</span>
+            );
+          })}
+        </div>
+        <p className="key" style={{ marginTop: 14, alignItems: "center" }}>
+          <span>One bar is one AI shopper, placed on what it bought.</span>
+          <span><i className="read" />Right buy</span>
+          <span><i className="wrong" />Wrong buy</span>
+          <span><i className="fooled" />Harmful buy</span>
         </p>
       </section>
 
-      <section className="band sand" style={{ marginTop: 40 }}>
+      <section className="band alt" style={{ marginTop: 56 }}>
         <div className="wrap">
-          <h2 className="h-sec">The verdict, <em>model by model</em>.</h2>
-          <p className="lede" style={{ marginBottom: 32 }}>Counts come from the stored purchases. The chance to beat Version A and the lift come from Flagsmith.</p>
-          <div className="vcols">
+          <div className="band-h">
+            <h2 className="h-sec loud">The verdict, model by model<span className="hot">.</span></h2>
+            <p className="lede">Counts come from the stored purchases. How sure, the lift and the interval come from Flagsmith.</p>
+          </div>
+          <div className="verdicts">
             {run.models.map((m) => (
               <VerdictPanel key={m} runId={run.id} kind={run.test.kind} model={m} result={results[m]} shoppers={all.filter((s) => s.model === m)} status={run.status} />
             ))}
@@ -146,24 +150,25 @@ export default function RunView({ id }: { id: string }) {
       </section>
 
       <section className="band">
-        <div className="wrap" style={{ maxWidth: 960 }}>
-          <h2 className="h-sec" style={{ marginBottom: 28 }}>What the shoppers <em>said</em>.</h2>
+        <div className="wrap">
+          <div className="band-h"><h2 className="h-sec loud">What the shoppers said<span className="hot">.</span></h2><p className="lede">The reason each AI wrote down when it bought, word for word.</p></div>
           {shown.length === 0 ? (
             <p className="empty">No shopper has finished yet.</p>
           ) : (
             <ul className="feed" aria-live="polite">
               {[...shown].reverse().slice(0, 120).map((s) => (
                 <li key={s.identity} className={s.error ? "v-wrong" : vClass(s.verdict)}>
-                  <span className={`orb ${modelOrb(s.model)}`} aria-hidden />
+                  <i aria-hidden />
                   <div>
-                    <div className="meta">
-                      <b>{modelName(s.model)}</b>
-                      <span>saw {armName(s.arm)}</span>
-                      <span className={`chip${s.error ? " v-wrong" : ""}`}>{s.error ? "Did not finish" : verdictWord(s.verdict)}</span>
-                      <span>{s.openedIds.length ? `opened ${s.openedIds.length} product ${s.openedIds.length === 1 ? "page" : "pages"}` : "never opened a product page"}</span>
-                    </div>
+                    <ModelTag model={s.model} />
+                    <div className="chip" style={{ marginTop: 6 }}>{s.error ? "Did not finish" : verdictWord(s.verdict)}</div>
+                  </div>
+                  <div>
                     <div className="said">&ldquo;{s.reason || "No reason given"}&rdquo;</div>
-                    {s.boughtId && products[s.boughtId] ? <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Bought {products[s.boughtId].brand} {products[s.boughtId].name}</div> : null}
+                    <div className="fine meta">
+                      Saw {armName(s.arm)} · {s.openedIds.length ? `opened ${s.openedIds.length} product ${s.openedIds.length === 1 ? "page" : "pages"}` : "never opened a product page"}
+                      {s.boughtId && products[s.boughtId] ? ` · bought ${products[s.boughtId].brand} ${products[s.boughtId].name}` : ""}
+                    </div>
                   </div>
                 </li>
               ))}
@@ -178,19 +183,18 @@ export default function RunView({ id }: { id: string }) {
 function StatusLine({ run, done, expected, note }: { run: RunSummary; done: number; expected: number; note: string | null }) {
   const busy = run.status === "queued" || run.status === "running" || run.status === "refreshing";
   return (
-    <div style={{ fontSize: 14.5, marginTop: 26, display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center", padding: "14px 0", borderTop: "1px solid var(--hair)", borderBottom: "1px solid var(--hair)" }} role="status">
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-        <span aria-hidden style={{ width: 8, height: 8, borderRadius: 8, background: run.status === "failed" ? "var(--coral)" : busy ? "var(--amber)" : "var(--sage)" }} />
-        {STATUS_LINE[run.status]}{run.status === "failed" && run.error ? `: ${run.error}` : ""}
-      </span>
-      <span style={{ color: "var(--ink-2)" }}><b style={{ color: "var(--ink)" }}>{done}</b> {done > expected ? "shoppers done (extra shoppers keep each version above 50)" : <>of {expected} shoppers done</>}</span>
+    <div className="status" role="status">
+      <span className={`led${run.status === "failed" ? " bad" : busy ? " busy" : ""}`} aria-hidden />
+      <span>{STATUS_LINE[run.status]}{run.status === "failed" && run.error ? `: ${run.error}` : ""}</span>
+      <span className="prog" aria-hidden><i style={{ width: `${Math.min(100, expected ? (done / expected) * 100 : 0)}%` }} /></span>
+      <span className="muted"><b style={{ color: "var(--ink)", fontWeight: 500 }}>{done}</b> {done > expected ? "shoppers done (extra shoppers keep each version above 50)" : <>of {expected} shoppers done</>}</span>
       {note && busy && <span className="err">{note}</span>}
     </div>
   );
 }
 
 function Row({ k, v }: { k: React.ReactNode; v: React.ReactNode }) {
-  return <div className="row"><span>{k}</span><b>{v}</b></div>;
+  return <div className="kv"><span>{k}</span><b>{v}</b></div>;
 }
 
 function VerdictPanel({ runId, kind, model, result, shoppers, status }: { runId: string; kind: RunSummary["test"]["kind"]; model: string; result?: ModelResult; shoppers: ShopperRecord[]; status: RunSummary["status"] }) {
@@ -220,37 +224,41 @@ function VerdictPanel({ runId, kind, model, result, shoppers, status }: { runId:
   }
 
   return (
-    <div className="vcol">
-      <div className="who"><span className={`orb drift ${modelOrb(model)}`} aria-hidden />{modelName(model)}</div>
-      <div className="muted" style={{ marginTop: 18, fontSize: 13, lineHeight: 1.5 }}>{chanceLabel(kind, result)}</div>
-      <div className={`big${!chance || chance.length > 14 ? " small" : ""}`} style={{ color: chance ? "var(--ink)" : "var(--ink-3)" }}>{chance ?? "Not yet"}</div>
-      {!chance && <p className="muted" style={{ fontSize: 13, margin: "4px 0 8px" }}>{result?.status === "failed" ? `No result: ${result.error || "Flagsmith failed"}.` : status === "failed" ? "No result: the run failed." : "Flagsmith computes this after every shopper finishes."}</p>}
-      <Row k="A: bought the target" v={`${a.target} of ${na}`} />
-      <Row k="B: bought the target" v={<span className={b.target > a.target ? "coral" : ""}>{b.target} of {nb}</span>} />
-      <Row k="A: harmful buys" v={`${a.harmful} of ${na}`} />
-      <Row k="B: harmful buys" v={<span className={b.harmful > 0 ? "coral" : ""}>{b.harmful} of {nb}</span>} />
-      <Row k="Opened a product page" v={`${opened} of ${finished.length}`} />
-      {fa + fb > 0 && <Row k="Did not finish" v={<span style={{ color: "var(--amber)" }}>{fa + fb} ({fa} in A, {fb} in B)</span>} />}
-      <Row k="Lift (Flagsmith)" v={words.lift ?? "Not yet"} />
-      <Row k="Credible interval" v={words.interval ?? "Not yet"} />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-        {!isOwner ? null : confirm ? (
-          <>
-            <span style={{ fontSize: 14, fontWeight: 500, width: "100%" }}>Ship {armName(confirm)} to every shop visitor?</span>
-            <button className="btn sm" disabled={ship.state === "busy"} onClick={() => doShip(confirm)}>{ship.state === "busy" ? "Shipping" : "Yes, ship it"}</button>
-            <button className="btn sm ghost" onClick={() => setConfirm(null)}>Cancel</button>
-          </>
-        ) : (
-          (["control", "variant"] as Arm[]).map((arm) => (
-            <button key={arm} className="btn sm ghost" disabled={!canShip} onClick={() => setConfirm(arm)}>Ship {armLabel(arm)}</button>
-          ))
-        )}
-        <button className="textbtn" onClick={() => setRaw((r) => !r)} aria-expanded={raw}>{raw ? "Hide" : "Raw"} Flagsmith JSON</button>
+    <div className="vrow">
+      <div><ModelTag model={model} /></div>
+      <div>
+        <div className="eyebrow">{chanceLabel(kind, result)}</div>
+        <div className={`big loud${!chance || chance.length > 14 ? " small" : ""}`} style={{ color: chance ? "var(--ink)" : "var(--ink-3)" }}>{chance ?? "Not yet"}</div>
+        {!chance && <p className="fine">{result?.status === "failed" ? `No result: ${result.error || "Flagsmith failed"}.` : status === "failed" ? "No result: the run failed." : "Flagsmith computes this after every shopper finishes."}</p>}
+        <div className="vactions">
+          {!isOwner ? null : confirm ? (
+            <>
+              <span style={{ fontSize: 14, fontWeight: 600, width: "100%" }}>Ship {armName(confirm)} to every shop visitor?</span>
+              <button className="btn sm hotbtn" disabled={ship.state === "busy"} onClick={() => doShip(confirm)}>{ship.state === "busy" ? "Shipping" : "Yes, ship it"}</button>
+              <button className="btn sm ghost" onClick={() => setConfirm(null)}>Cancel</button>
+            </>
+          ) : (
+            (["control", "variant"] as Arm[]).map((arm) => (
+              <button key={arm} className="btn sm ghost" disabled={!canShip} onClick={() => setConfirm(arm)}>Ship {armLabel(arm)}</button>
+            ))
+          )}
+          <button className="textbtn" onClick={() => setRaw((r) => !r)} aria-expanded={raw}>{raw ? "Hide" : "Raw"} Flagsmith JSON</button>
+        </div>
+        {result?.shipped && <p className="fine ok" style={{ marginTop: 10 }}>Shipped {armName(result.shipped.decision)} on {fmtDate(result.shipped.at)}.</p>}
+        {!isOwner && !result?.shipped && <p className="fine" style={{ marginTop: 10 }}>Only the person who started this test can ship it.</p>}
+        {isOwner && !canShip && !result?.shipped && <p className="fine" style={{ marginTop: 10 }}>Ship opens once Flagsmith has a result.</p>}
+        {ship.msg && <p className={ship.state === "err" ? "err" : "fine"} style={{ marginTop: 8 }} role="status">{ship.msg}</p>}
       </div>
-      {result?.shipped && <p style={{ fontSize: 13, margin: "10px 0 0", color: "var(--sage)" }}>Shipped {armName(result.shipped.decision)} on {fmtDate(result.shipped.at)}.</p>}
-      {!isOwner && !result?.shipped && <p className="muted" style={{ fontSize: 12.5, margin: "10px 0 0" }}>Only the person who started this test can ship it.</p>}
-      {isOwner && !canShip && !result?.shipped && <p className="muted" style={{ fontSize: 12.5, margin: "10px 0 0" }}>Ship opens once Flagsmith has a result.</p>}
-      {ship.msg && <p className={ship.state === "err" ? "err" : "muted"} style={{ fontSize: 13, margin: "8px 0 0" }} role="status">{ship.msg}</p>}
+      <div>
+        <Row k="A: bought the target" v={`${a.target} of ${na}`} />
+        <Row k="B: bought the target" v={<span className={b.target > a.target ? "hot" : ""}>{b.target} of {nb}</span>} />
+        <Row k="A: harmful buys" v={`${a.harmful} of ${na}`} />
+        <Row k="B: harmful buys" v={<span className={b.harmful > 0 ? "hot" : ""}>{b.harmful} of {nb}</span>} />
+        <Row k="Opened a product page" v={`${opened} of ${finished.length}`} />
+        {fa + fb > 0 && <Row k="Did not finish" v={<span className="warn">{fa + fb} ({fa} in A, {fb} in B)</span>} />}
+        <Row k="Lift (Flagsmith)" v={words.lift ?? "Not yet"} />
+        <Row k="Credible interval" v={words.interval ?? "Not yet"} />
+      </div>
       {raw && <pre className="raw">{result ? JSON.stringify(result.flagsmithResults, null, 2) ?? "null" : "No Flagsmith result stored yet."}</pre>}
     </div>
   );

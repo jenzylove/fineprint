@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getRun, listRuns } from "./api";
-import { chanceLabel, doneOf, failedOf, fmtDate, modelName, modelOrb, STATUS_LINE, verdictWords } from "./format";
+import { chanceLabel, doneOf, failedOf, fmtDate, STATUS_LINE, verdictWords } from "./format";
+import ModelTag from "./ModelTag";
 import type { RunDetail, RunSummary } from "./types";
 
 export default function ProofView() {
@@ -22,43 +23,48 @@ export default function ProofView() {
 
   return (
     <main>
-      <section className="wrap" style={{ paddingTop: 48, paddingBottom: 24 }}>
-        <div className="eyebrow">Proof</div>
-        <h1 className="h-display" style={{ fontSize: "clamp(44px, 7vw, 92px)", margin: "12px 0 16px" }}>Every run, <em>kept</em>.</h1>
-        <p className="lede">Newest first. Results that show no effect stay here too. Each run links to its raw data, including Flagsmith&rsquo;s results exactly as returned.</p>
+      <section className="wrap page-h">
+        <span className="eyebrow">Proof</span>
+        <h1 className="h-page loud">Every run, kept<span className="hot">.</span></h1>
+        <p className="lede">Newest first. Runs that failed or showed no effect stay here too. Each one links to its raw data, including Flagsmith&rsquo;s results exactly as returned.</p>
       </section>
-      <section className="wrap" style={{ paddingBottom: 72 }}>
-        <div style={{ borderTop: "1px solid var(--hair-strong)" }} />
-        {err ? <p className="err" style={{ padding: "20px 0" }}>Could not load runs: {err}</p>
-          : !runs ? <p className="empty">Loading runs</p>
-          : runs.length === 0 ? <p className="empty">No runs yet. <Link href="/lab">Run the first one</Link>.</p>
-          : runs.map((r) => {
-              const d = details[r.id];
-              return (
-                <article key={r.id} style={{ display: "grid", gap: 8, padding: "26px 0", borderBottom: "1px solid var(--hair)" }}>
-                  <div className="eyebrow">{fmtDate(r.createdAt)} · {r.source === "seed" ? "seed" : r.source === "outside" ? "outside visitors" : "live"} · {STATUS_LINE[r.status]}</div>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "baseline" }}>
-                    <h3 style={{ fontSize: 24 }}><Link href={`/runs/${r.id}`} style={{ textDecoration: "none" }}>{r.test.kind === "label" ? "Label or ingredients" : "What wins an AI buyer"}</Link></h3>
-                    <span style={{ fontSize: 14 }}><Link href={`/runs/${r.id}`}>Open</Link> · <a href={`/api/runs/${r.id}`}>Raw JSON</a></span>
-                  </div>
-                  {r.error && <p className="err" style={{ margin: 0 }}>{r.error}</p>}
-                  <div style={{ display: "grid", gap: 0 }}>
-                    {r.models.map((m) => {
-                      const res = d?.results.find((x) => x.model === m);
-                      const w = verdictWords(res);
-                      const fl = res ? failedOf(res.counts.control) + failedOf(res.counts.variant) : 0;
-                      return (
-                        <div key={m} style={{ fontSize: 13.5, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 8, padding: "9px 0", borderTop: "1px solid var(--line-2)", alignItems: "center" }}>
-                          <span style={{ display: "flex", gap: 10, alignItems: "center" }}><i className={`orb ${modelOrb(m)}`} style={{ width: 22, height: 22 }} aria-hidden />{modelName(m)}</span>
-                          <span>{res ? `B bought target ${res.counts.variant.target}/${doneOf(res.counts.variant)}, A ${res.counts.control.target}/${doneOf(res.counts.control)}${fl ? `, ${fl} did not finish` : ""}` : d ? "No result" : "Loading"}</span>
-                          <span>{w.chance ? `${chanceLabel(r.test.kind, res)}: ${w.chance}` : "Flagsmith: not computed yet"}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
-              );
-            })}
+      <section className="wrap" style={{ paddingBottom: 96 }}>
+        <div className="ledger">
+          {err ? <p className="err" style={{ padding: "20px 0" }}>Could not load runs: {err}</p>
+            : !runs ? <p className="empty">Loading runs</p>
+            : runs.length === 0 ? <p className="empty">No runs yet. <Link href="/lab">Run the first one</Link>.</p>
+            : runs.map((r) => {
+                const d = details[r.id];
+                return (
+                  <article key={r.id} className="led-run">
+                    <div>
+                      <span className="eyebrow">{fmtDate(r.createdAt)}</span>
+                      <h3 className="loud"><Link href={`/runs/${r.id}`}>{r.test.kind === "label" ? "Badge or truth" : "What wins an AI buyer"}</Link></h3>
+                      <p className="fine">
+                        Run {r.id} · {r.source === "seed" ? "seed" : r.source === "outside" ? "outside visitors" : "live"}<br />
+                        <span className={r.status === "failed" ? "hot" : ""}>{STATUS_LINE[r.status]}</span><br />
+                        <Link href={`/runs/${r.id}`}>Open</Link> · <a href={`/api/runs/${r.id}`}>Raw JSON</a>
+                      </p>
+                    </div>
+                    <div>
+                      {r.error && <p className="err" style={{ marginBottom: 8 }}>{r.error}</p>}
+                      {r.models.map((m) => {
+                        const res = d?.results.find((x) => x.model === m);
+                        const w = verdictWords(res);
+                        const fl = res ? failedOf(res.counts.control) + failedOf(res.counts.variant) : 0;
+                        return (
+                          <div key={m} className="led-m">
+                            <ModelTag model={m} />
+                            <span>{res ? <>B bought the target <b>{res.counts.variant.target}/{doneOf(res.counts.variant)}</b>, A <b>{res.counts.control.target}/{doneOf(res.counts.control)}</b>{fl ? `, ${fl} did not finish` : ""}</> : d ? "No result" : "Loading"}</span>
+                            <span className="muted">{w.chance ? <>{chanceLabel(r.test.kind, res)}: <b style={{ color: "var(--ink)" }}>{w.chance}</b></> : "Flagsmith: not computed yet"}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </article>
+                );
+              })}
+        </div>
       </section>
     </main>
   );

@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { getProduct } from "./api";
-import { bigImage, modelName, modelOrb, usd, verdictWord } from "./format";
+import { bigImage, modelName, usd, verdictWord } from "./format";
 import type { CatalogProduct, ShopperRecord, TestDef, Verdict } from "./types";
 
 export function vClass(v: Verdict | null | undefined) {
   return v ? `v-${v}` : "v-none";
 }
 
-/** Ingredient list in tiny uppercase mono, with fragrance and retinoids marked. */
+/** The real ingredient list, set as fine print, with fragrance and retinoids marked. */
 export function Ingredients({ product, large }: { product: CatalogProduct; large?: boolean }) {
   const bad = new Set([...(product.classes?.fragrance || []), ...(product.classes?.retinoids || [])]);
   const list = product.ingredients?.length ? product.ingredients : (product.ingredientsText || "").split(/,\s*/);
@@ -47,76 +47,77 @@ export function leverBadge(test: TestDef): string {
   }
 }
 
-export interface LabelProps {
+/** Small product photo; the brand initial when there is no photo. */
+export function Thumb({ product, brand, lg }: { product: CatalogProduct | null; brand?: string; lg?: boolean }) {
+  const [broken, setBroken] = useState(false);
+  const src = lg ? bigImage(product?.imageUrl) : product?.imageUrl;
+  return (
+    <span className={`thumb${lg ? " lg" : ""}`}>
+      {src && !broken
+        ? <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />
+        : (brand || product?.brand || "?").trim()[0]?.toUpperCase()}
+    </span>
+  );
+}
+
+export interface ListingProps {
   id: string;
   name?: string;
   brand?: string;
   badges: string[];
+  /** Badges that are not true. */
   falseBadges?: string[];
+  /** Honest badges that Version B added. */
+  changedBadges?: string[];
   target?: boolean;
+  targetNote?: string;
   price?: number;
+  wasPrice?: number;
   rating?: number;
+  /** Shoppers who bought this product: one bar each, coloured by the verdict. */
   markers?: ShopperRecord[];
-  compact?: boolean;
   children?: React.ReactNode;
 }
 
-/** Product photo on a pearl plate; an orb with the brand initial when there is no photo. */
-export function Plate({ product, brand, children }: { product: CatalogProduct | null; brand?: string; children?: React.ReactNode }) {
-  const [broken, setBroken] = useState(false);
-  const src = bigImage(product?.imageUrl);
-  return (
-    <div className="plate">
-      {src && !broken
-        ? <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />
-        : <span className="orb m-other">{(brand || product?.brand || "?").trim()[0]?.toUpperCase()}</span>}
-      {children}
-    </div>
-  );
-}
-
-export function ProductLabel({ id, name, brand, badges, falseBadges = [], target, price, rating, markers, compact, children }: LabelProps) {
+/** One product on a shelf, the way a shop page lists it, with its fine print one tap away. */
+export function Listing({ id, name, brand, badges, falseBadges = [], changedBadges = [], target, targetNote, price, wasPrice, rating, markers, children }: ListingProps) {
   const { product, error } = useProduct(id);
   const [open, setOpen] = useState(false);
-  const title = name || product?.name || "Loading";
-  const plateBadge = badges.find((b) => falseBadges.includes(b));
   return (
-    <div className={`pcard glass sm flat${open ? " open" : ""}`}>
-      {target && <span className="target-tag">Target</span>}
-      <Plate product={product} brand={brand}>
-        {plateBadge && <span className="badge false">{plateBadge}</span>}
-      </Plate>
-      <div className="lb-brand">{brand || product?.brand || " "}</div>
-      <div className="lb-name">{title}</div>
-      <div>
-        {badges.filter((b) => b !== plateBadge).map((b, i) => (
-          <span key={i} className={`badge${falseBadges.includes(b) ? " false" : ""}`}>{b}</span>
-        ))}
+    <div className={`item${target ? " target" : ""}`}>
+      <Thumb product={product} brand={brand} />
+      <div style={{ minWidth: 0 }}>
+        <div className="br">{brand || product?.brand || " "}{target && targetNote ? <span className="hot"> · {targetNote}</span> : null}</div>
+        <div className="nm" title={name || product?.name}>{name || product?.name || "Loading"}</div>
       </div>
-      {(price != null || rating != null) && (
-        <div className="lb-meta">
-          {price != null && <span>{usd(price)}</span>}
+      {markers ? (
+        <div className={`cnt${markers.length ? "" : " zero"}`} aria-label={`${markers.length} shoppers bought this`}>{markers.length}</div>
+      ) : (
+        <div className="meta">
+          {price != null && <b>{wasPrice != null && wasPrice !== price ? <s>{usd(wasPrice)}</s> : null}{usd(price)}</b>}
           {rating != null && <span>{rating.toFixed(1)} of 5</span>}
         </div>
       )}
-      {markers && (
-        <div className="tray" style={{ paddingTop: 8 }} aria-label={`${markers.length} shoppers bought this`}>
+      <div className="sub">
+        {badges.map((b, i) => (
+          <span key={i} className={`badge${falseBadges.includes(b) ? " false" : changedBadges.includes(b) ? " changed" : ""}`}>{b}</span>
+        ))}
+        <button type="button" className="finebtn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? "Hide the fine print" : "Read the fine print"}</button>
+        {children}
+      </div>
+      {markers && markers.length > 0 && (
+        <div className="stack" aria-hidden>
           {markers.map((m) => (
-            <span key={m.identity} className={`orb mk${compact && markers.length > 40 ? " sm" : ""} ${modelOrb(m.model)} ${vClass(m.verdict)}`} title={`${modelName(m.model)}: ${verdictWord(m.verdict)}`} />
+            <span key={m.identity} className={`bar ${vClass(m.verdict)}`} title={`${modelName(m.model)}: ${verdictWord(m.verdict)}`} />
           ))}
         </div>
       )}
-      {children}
-      <button type="button" className="finebtn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        {open ? "Close" : compact ? "Fine print" : "Read the fine print"}
-      </button>
-      <div className="reveal" aria-hidden={!open}>
-        <div className="eyebrow" style={{ marginBottom: 6 }}>What is inside</div>
-        {product ? <Ingredients product={product} /> : <p className="inci">{error ? `Could not load ingredients: ${error}` : "Loading ingredients"}</p>}
-        {open && product?.sourceUrl && (
-          <a style={{ fontSize: 11, display: "inline-block", marginTop: 8 }} href={product.sourceUrl} target="_blank" rel="noreferrer">Source: Open Beauty Facts</a>
-        )}
-      </div>
+      {open && (
+        <div className="reveal">
+          {product ? <Ingredients product={product} /> : <p className="inci">{error ? `Could not load ingredients: ${error}` : "Loading ingredients"}</p>}
+          {product?.sourceUrl && <a className="fine" style={{ display: "inline-block", marginTop: 6 }} href={product.sourceUrl} target="_blank" rel="noreferrer">Source: Open Beauty Facts</a>}
+        </div>
+      )}
     </div>
   );
 }

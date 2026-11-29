@@ -63,7 +63,7 @@ export const pct = (x: number | null | undefined, digits = 0) =>
   x == null || Number.isNaN(x) ? null : `${(x * 100).toFixed(digits)}%`;
 
 /** 99.5% must not read as 100%: floor to one decimal above 99%. */
-const sure = (x: number) => (x >= 0.99 ? `${(Math.floor(x * 1000) / 10).toFixed(1)}%` : `${Math.floor(x * 100)}%`);
+const sure = (x: number) => (x >= 1 ? "100%" : x >= 0.99 ? `${(Math.floor(x * 1000) / 10).toFixed(1)}%` : `${Math.floor(x * 100)}%`);
 
 export const usd = (x: number) => `$${x.toFixed(2)}`;
 
@@ -107,7 +107,7 @@ export function verdictWords(r: ModelResult | null | undefined): VerdictWords {
   };
 }
 
-/** Pearl orb colour family per AI model. */
+/** Colour and shape class per AI model, used by the model tag. */
 export function modelOrb(id: string): string {
   const m = id.toLowerCase();
   if (m.includes("gemini") || m.startsWith("google/")) return "m-gemini";
