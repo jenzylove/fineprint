@@ -135,14 +135,14 @@ export default function Specimen() {
                 </span>
                 <q>{shown.reason || "No reason given"}</q>
               </>
-            ) : <span className="eyebrow">Point at a bar to read why that shopper bought.</span>}
+            ) : <span className="fine">Point at a bar to read why that shopper bought.</span>}
           </div>
         </div>
       </div>
 
       <div className="inst-foot">
         <span className="tally"><b>{tally}</b>of {shownTotal} AI shoppers who saw the badge bought a lotion with fragrance for someone who reacts to it.</span>
-        <span className="eyebrow">One bar is one real AI shopper. Point at a bar to read its reason. <Link href="/proof">See every run</Link></span>
+        <span className="fine">One bar is one real AI shopper. Point at a bar to read its reason. <Link href="/proof">See every run</Link></span>
       </div>
     </div>
   );
