@@ -72,7 +72,7 @@ export default function Home() {
               <div>
                 <span className="vn">2</span>
                 <h3>Reading the product page decides it.</h3>
-                <p>Most fooled shoppers never opened a product page. Every shopper that opened it and read the ingredients bought something safe.</p>
+                <p>88 of the 92 fooled shoppers never opened the lotion&rsquo;s page. Of the 150 shoppers that did open it and read the ingredients, 146 passed on it.</p>
               </div>
               <div>
                 <span className="vn">3</span>
