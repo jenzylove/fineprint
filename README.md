@@ -1,25 +1,33 @@
-<h1 align="center">Fine<i>print</i></h1>
+<p align="center"><img src="docs/img/mark.svg" width="72" alt="Fineprint mark"></p>
+
+<h1 align="center">Fineprint</h1>
 
 <p align="center"><b>Do AI shoppers read the label, or the ingredients?</b><br>
 An A/B test on self hosted Flagsmith: a demo skincare shop, hundreds of real AI shoppers, and one fake &ldquo;Fragrance free&rdquo; badge.</p>
 
 <p align="center">
-<a href="https://fineprint.jdollar.site"><b>Live app</b></a> ·
-<a href="https://fineprint.jdollar.site/live">Watch it live</a> ·
-<a href="https://fineprint.jdollar.site/proof">Every run, raw</a> ·
-<a href="https://youtu.be/uO3fy6WB1d0"><b>Demo video</b></a> ·
-<a href="#judge-fast-path">Judge fast path</a>
-</p>
-
-<p align="center">
+<a href="https://fineprint.jdollar.site"><img alt="Live app" src="https://img.shields.io/badge/live-fineprint.jdollar.site-6f4fb3"></a>
+<a href="https://youtu.be/uO3fy6WB1d0"><img alt="Demo video" src="https://img.shields.io/badge/demo-video-d6385a"></a>
 <img alt="Flagsmith self hosted" src="https://img.shields.io/badge/Flagsmith-self%20hosted-5d3fd3">
-<img alt="Experimentation" src="https://img.shields.io/badge/Flagsmith-Experimentation-e8492a">
-<img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-111">
-<img alt="Tests" src="https://img.shields.io/badge/tests-41%20passing-2e7d4f">
-<img alt="Data" src="https://img.shields.io/badge/products-Open%20Beauty%20Facts-0a7">
+<img alt="Flagsmith Experimentation" src="https://img.shields.io/badge/Flagsmith-Experimentation-5d3fd3">
+<img alt="Tests" src="https://img.shields.io/badge/tests-41%20passing-2b8a57">
+<img alt="Built for Toggle Wars" src="https://img.shields.io/badge/built%20for-Toggle%20Wars-0f1117">
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3c4558"></a>
 </p>
 
 ![Fineprint landing](docs/img/home.png)
+
+## Start here
+
+| | Where | What you see |
+|---|---|---|
+| Live app | [fineprint.jdollar.site](https://fineprint.jdollar.site) | The A/B question, the result per AI model, and the verdict |
+| Demo video | [youtu.be/uO3fy6WB1d0](https://youtu.be/uO3fy6WB1d0) | 100 seconds, recorded on the live site with a real run |
+| Watch it live | [/live](https://fineprint.jdollar.site/live) | Pick an errand, send 200 AI shoppers, see Flagsmith's verdict arrive |
+| Be the shopper | [/shop](https://fineprint.jdollar.site/shop) | Do the errand yourself, then see which version Flagsmith gave you |
+| The reference run | [run 51553839](https://fineprint.jdollar.site/runs/51553839) | GPT: 33 of 63 fooled with the badge, 1 of 57 without |
+| Every run, raw | [/proof](https://fineprint.jdollar.site/proof) | All runs, including the failed one, with Flagsmith's results as returned |
+| Numbers vs Flagsmith | [docs/RECONCILE.md](docs/RECONCILE.md) | Our counts checked against Flagsmith's own results API, plus a split check |
 
 ## The problem
 
@@ -72,23 +80,7 @@ Run: [`eb9010bd`](https://fineprint.jdollar.site/runs/eb9010bd). The same patter
 
 ## How it works
 
-```
- real shelf (Open Beauty Facts)      errand ("fragrance free, I have eczema")
-              \                          /
-               AI shopper (OpenRouter model, own Flagsmith identity, trait model=...)
-                              |
-              storefront asks Flagsmith: getExperimentFlag(flag, identity)
-                     /                                   \
-          Version A: plain shelf                Version B: one change (false badge, price cut, ...)
-                     \                                   /
-          shopper searches, opens products, reads ingredients, buys one, says why
-                              |
-       code scores the buy from the REAL ingredient list: right, wrong or harmful
-                              |
-        trackEvent(right_buy | harmful_buy | bought_target)  ->  Flagsmith Experimentation
-                              |
-         Flagsmith: lift, credible interval, chance to beat control  ->  Ship the winner
-```
+![How Fineprint works: AI shoppers, the demo shop, self hosted Flagsmith picking Version A or B, code checking each buy against real ingredients, Flagsmith Experimentation, and shipping the winner](docs/img/architecture.svg)
 
 1. **Real shelf.** 619 real products from [Open Beauty Facts](https://world.openbeautyfacts.org), each with its full ingredient list and a link back. Prices, ratings, reviews and delivery days are demo shop values, the same in both versions.
 2. **Real errands with a right answer.** Code classifies every ingredient list (fragrance and fragrance allergens, retinoids, dark spot actives) and scores each purchase: right, wrong or harmful. The rule is shown next to every buy.
@@ -119,7 +111,7 @@ Why one experiment per AI model: Flagsmith's results are computed per variant, n
 No keys, no sign up, about five minutes.
 
 1. Open the [live app](https://fineprint.jdollar.site). The hero shows the two versions of the shop page; scroll for the result per AI model, read from stored runs.
-2. Open [run `51553839`](https://fineprint.jdollar.site/runs/51553839) (GPT, the clearest split) or [run `debe3a5c`](https://fineprint.jdollar.site/runs/debe3a5c) (Gemini, Claude, DeepSeek). Two shelves: each square is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
+2. Open [run `51553839`](https://fineprint.jdollar.site/runs/51553839) (GPT, the clearest split) or [run `debe3a5c`](https://fineprint.jdollar.site/runs/debe3a5c) (Gemini, Claude, DeepSeek). Two shelves: each bar is one AI shopper's purchase, green right, red harmful. Hover any product (or press "Read the fine print") to see its real ingredients with the fragrance in red.
 3. Scroll to **The verdict, model by model.** Each panel shows Flagsmith's numbers and the raw Flagsmith JSON behind a toggle.
 4. Press **Watch it live** ([/live](https://fineprint.jdollar.site/live)), tap an errand and press **Send 200 AI shoppers** (Gemini and DeepSeek, 50 per version each). Watch the shelves fill; Flagsmith's verdict appears when the shoppers finish, in a few minutes. You started it, so you can ship the winner. Want other models or your own badge? Use the [Lab](https://fineprint.jdollar.site/lab).
 5. Shop yourself at [`/shop`](https://fineprint.jdollar.site/shop): after you buy, it tells you which version Flagsmith showed you.
