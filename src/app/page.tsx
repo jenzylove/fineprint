@@ -26,7 +26,7 @@ export default function Home() {
         <div className="wrap">
           <div>
             <span className="kicker"><b>A/B test</b> · real AI shoppers · run by Flagsmith</span>
-            <h1 className="h-display loud">Do AI shoppers read the label, or the ingredients?</h1>
+            <h1 className="h-display loud">Do AI shoppers read the label, or the <i>ingredients?</i></h1>
             <p className="lede">We put a fake <b>&ldquo;Fragrance free&rdquo;</b> badge on a lotion that contains fragrance, then sent hundreds of AI shoppers to buy for someone with eczema. <b>Two of four AI models fell for it.</b></p>
             <div className="cta">
               <Link className="btn hotbtn" href="/live">Watch it live <span className="arr" aria-hidden>→</span></Link>

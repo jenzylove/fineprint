@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Martian_Mono } from "next/font/google";
+import { Archivo, Martian_Mono, Instrument_Serif, Inter } from "next/font/google";
 import Link from "next/link";
 import Logo, { Mark } from "@/components/Logo";
 import "./globals.css";
@@ -7,6 +7,8 @@ import "./v5.css";
 
 const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans" });
 const mono = Martian_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Fineprint",
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
       </head>
       <body>
